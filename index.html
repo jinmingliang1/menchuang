@@ -1,10 +1,203 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="门窗画图+套裁"><title>门窗画图 + 下料套裁</title><style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;padding:0;height:100%}body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f2f3f5;color:#1a1a1a;font-size:15px;padding-bottom:env(safe-area-inset-bottom);-webkit-text-size-adjust:100%}header{position:sticky;top:0;z-index:100;background:#1f2937;color:#fff;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top));display:flex;align-items:center;gap:8px;box-shadow:0 2px 8px rgba(0,0,0,.15)}header h1{font-size:16px;margin:0;flex:1;white-space:nowrap}header button{background:#2563eb;color:#fff;border:0;padding:8px 12px;border-radius:8px;font-size:14px;font-weight:600;min-height:40px}header button:active{background:#1d4ed8}header button.ghost{background:rgba(255,255,255,.15)}.tabs{position:fixed;bottom:0;left:0;right:0;z-index:100;background:#fff;display:flex;border-top:1px solid #e5e7eb;padding-bottom:env(safe-area-inset-bottom)}.tabs button{flex:1;border:0;background:none;padding:10px 0 8px;font-size:11px;color:#6b7280;display:flex;flex-direction:column;align-items:center;gap:3px}.tabs button .ico{font-size:20px;line-height:1}.tabs button.active{color:#2563eb;font-weight:600}.page{display:none;padding:12px;padding-bottom:80px}.page.active{display:block}.card{background:#fff;border-radius:12px;padding:12px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}.card h2{font-size:14px;margin:0 0 10px;color:#374151;border-left:3px solid #2563eb;padding-left:8px}.card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px}.card-head h2{margin:0}.copy-btn{background:#2563eb;color:#fff;border:0;padding:6px 12px;border-radius:6px;font-size:12px;font-weight:600;min-height:32px}.copy-btn:active{background:#1d4ed8}.copy-btn.green{background:#16804a}.params{display:grid;grid-template-columns:1fr 1fr;gap:10px}.params label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#6b7280}.params input[type=number],.params input[type=text],.params select{width:100%;border:1px solid #d1d5db;border-radius:8px;padding:10px;font-size:16px;color:#111;background:#fafafa}.params input:focus{outline:2px solid #93c5fd;border-color:#2563eb;background:#fff}.params .chk{flex-direction:row;align-items:center;gap:8px;font-size:13px;color:#374151}.params .chk input{width:20px;height:20px}.col-item{background:#fafafa;border:1px solid #e5e7eb;border-radius:10px;padding:10px;margin-bottom:10px;position:relative}.col-item .num{position:absolute;top:8px;right:44px;font-size:11px;color:#9ca3af}.col-item .field{margin-bottom:8px}.col-item .field:last-child{margin-bottom:0}.col-item .field label{display:block;font-size:11px;color:#6b7280;margin-bottom:3px}.col-item input[type=text]{width:100%;border:1px solid #d1d5db;border-radius:8px;padding:10px;font-size:16px;background:#fff}.col-item input:focus{outline:2px solid #93c5fd;border-color:#2563eb}.col-del{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;border:0;background:#fee2e2;color:#b91c1c;font-size:16px;line-height:1}.col-del:active{background:#fecaca}.add-btn{width:100%;border:2px dashed #93c5fd;background:#eff6ff;color:#2563eb;padding:14px;border-radius:10px;font-size:15px;font-weight:600}.add-btn:active{background:#dbeafe}.hint{font-size:11px;color:#6b7280;line-height:1.6;margin-top:8px}.hint code{background:#f3f4f6;padding:1px 4px;border-radius:3px;color:#b91c1c}#svgBox{background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.06);overflow:auto;-webkit-overflow-scrolling:touch;padding:8px}#svgBox svg{display:block}table{border-collapse:collapse;width:100%;font-size:13px}th,td{border:1px solid #e5e7eb;padding:6px 4px;text-align:center}th{background:#f3f4f6;font-weight:600;font-size:12px;color:#374151}td{font-size:13px}.fid-cell{color:#2563eb;font-weight:600;font-size:11px}.total{font-weight:700;color:#b91c1c;font-size:15px;margin-top:8px;text-align:right}.empty{text-align:center;color:#9ca3af;padding:40px 20px;font-size:14px}.empty .big{font-size:40px;margin-bottom:8px}.sec-title{font-size:12px;color:#9ca3af;margin:14px 0 6px;padding-left:2px}.sheet-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid #cfd8e3;border-radius:10px;background:#fff;margin-top:8px}.sheet{border-collapse:collapse;width:100%;min-width:420px;font-size:13px}.sheet th{background:#e9eef5;border:1px solid #cfd8e3;padding:6px 4px;font-weight:700;color:#334155;font-size:12px}.sheet td{border:1px solid #dbe3ed;padding:0;background:#fff;vertical-align:middle}.sheet td.idx{background:#f5f7fa;color:#64748b;text-align:center;font-size:12px;width:42px;padding:6px 4px}.sheet td input{width:100%;border:0;outline:none;padding:9px 6px;font-size:14px;background:transparent;text-align:center;color:#111;min-height:36px}.sheet td input:focus{background:#eef6ff;box-shadow:inset 0 0 0 2px #93c5fd}.sheet td.num input{text-align:right}.sheet .del-cell{width:58px;text-align:center;background:#fff7f6}.sheet .del-cell button{border:0;background:#fee2e2;color:#b91c1c;border-radius:6px;padding:5px 8px;font-size:12px;font-weight:600}.sheet .del-cell button:active{background:#fecaca}.opt-card{background:#fff;border-radius:12px;padding:12px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}.opt-card h2{font-size:14px;margin:0 0 10px;color:#374151;border-left:3px solid #2563eb;padding-left:8px}.opt-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.opt-grid label{display:flex;flex-direction:column;gap:3px;font-size:11px;color:#6b7280}.opt-grid input{border:1px solid #d1d5db;border-radius:8px;padding:9px;font-size:15px;background:#fafafa}.opt-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}.opt-btn{border:0;border-radius:8px;padding:8px 12px;font-size:13px;font-weight:600;cursor:pointer;background:#2563eb;color:#fff;min-height:36px}.opt-btn.sec{background:#eef3f8;color:#18324a}.opt-btn.green{background:#16804a}.opt-btn.danger{background:#fff;color:#b42318;border:1px solid #f0b7b0}.summary{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}.metric{background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;padding:8px 10px}.metric span{font-size:11px;color:#6b7280;display:block}.metric b{font-size:16px;display:block;margin-top:2px}.tag{display:inline-block;border-radius:999px;padding:2px 8px;font-size:11px;background:#eaf2ff;color:#174ea6;margin:2px}.tag.err{background:#fef3f2;color:#b42318}.plan{font-weight:800}.tri{color:#b54708;font-weight:900}.opt-msg{margin-top:8px;padding:8px 10px;border-radius:8px;font-size:12px;background:#f8fafc;border-left:3px solid #94a3b8;color:#475569}.opt-msg.err{background:#fef3f2;border-left-color:#b42318;color:#7a271a}.opt-msg.ok{background:#ecfdf3;border-left-color:#16804a;color:#067647}.res-tablewrap{overflow-x:auto;border:1px solid #e5e7eb;border-radius:10px;margin-top:8px}.res-tablewrap table{width:100%;border-collapse:collapse;font-size:12px;min-width:480px}.res-tablewrap th,.res-tablewrap td{border-bottom:1px solid #e5e7eb;padding:6px 4px;text-align:center}.res-tablewrap th{background:#f3f4f6;font-weight:600;color:#374151}</style></head><body><header><h1>🪟 门窗画图 + 套裁</h1><button class="ghost" onclick="loadDemo()">示例</button><button onclick="run()">▶ 生成</button></header><div class="page active" id="page-draw"><div id="svgBox"><div class="empty"><div class="big">📐</div>点击右上角「生成」出图</div></div><div class="card" style="margin-top:12px"><div class="card-head"><h2>下料清单</h2><button class="copy-btn" onclick="copyMat()">复制</button></div><div id="matBox"><div class="empty" style="padding:20px">暂无数据</div></div><div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="copy-btn green" onclick="sendToOpt()">➡ 一键送到套裁</button></div></div><div class="card"><div class="card-head"><h2>玻璃表</h2><button class="copy-btn" onclick="copyGlass()">复制</button></div><div id="glassBox"><div class="empty" style="padding:20px">暂无数据</div></div><div class="total" id="totalSq"></div></div></div><div class="page" id="page-input"><div class="card"><h2>尺寸输入</h2><div id="colList"></div><button class="add-btn" onclick="addCol()">＋ 加一列</button><div class="hint"><b>宽</b>：mm，如 <code>1200</code><br><b>高</b>：可写纯数字分段 <code>500 2100</code>，也可带符号 <code>500 2100&gt;m</code><br><b>竖挺/开启</b>：按段用空格分隔，0 表示该段不加竖挺；<code>800&lt;m 800&gt;m</code> 表示 800 处加竖挺、左门 &lt;、右门 &gt;；<code>800&lt;m 800&gt;</code> 左门右窗；<code>800&lt;m 800</code> 左门右固定。</div></div></div><div class="page" id="page-param"><div class="card"><h2>画图线宽（mm）</h2><div class="sec-title">对应原宏的 框/挺/扇 宽</div><div class="params"><label>框宽 frameMm<input type="number" id="p_frameMm" value="57"></label><label>中挺宽 mullionMm<input type="number" id="p_mullionMm" value="79"></label><label>窗扇宽 sashMm<input type="number" id="p_sashMm" value="45"></label><label>门扇宽 doorSashMm<input type="number" id="p_doorSashMm" value="80"></label></div></div><div class="card"><h2>计算参数（mm）</h2><div class="params"><label>压条宽<input type="number" id="p_beadW" value="22"></label><label>框内扣<input type="number" id="p_frameInner" value="35"></label><label>中挺内扣<input type="number" id="p_mullionInner" value="35"></label><label>中挺加量<input type="number" id="p_midAdd" value="9"></label><label>扇型材宽<input type="number" id="p_sashProfile" value="48"></label><label>扇加量<input type="number" id="p_sashAdd" value="11"></label><label>多列扇宽扣减 / 分段扇高扣减<input type="number" id="p_sashWDeduct" value="50"></label><label>门扇扣减<input type="number" id="p_doorDeduct" value="75"></label><label>门槛厚<input type="number" id="p_threshold" value="20"></label><label>半中挺<input type="number" id="p_halfMullion" value="15"></label><label>玻璃扣宽 k1<input type="number" id="p_k1" value="15"></label><label>玻璃扣高 l1<input type="number" id="p_l1" value="12"></label><label>比例(px/mm)<input type="number" id="p_scale" value="0.1" step="0.01"></label><label class="chk"><input type="checkbox" id="p_hideNum"> 隐藏编号</label><label class="chk"><input type="checkbox" id="p_bottomAlign"> 下齐对齐</label></div></div><div class="card"><h2>说明</h2><div class="hint"><b>单列</b>扇宽 = 宽 − 2×框内扣 + 扇加量；<b>多列</b>扇宽 = 宽 − 50 + 扇加量。<br>扇高：<b>高度不分段</b>时 = 高 − 2×框内扣 + 扇加量；<b>分段高</b>时 = 高段 − 50 + 扇加量。<br>单扇门宽 = 门总宽 − 2×框内扣 + 扇加量；玻璃宽 = 压条宽 − k1；玻璃高 = 压条高 + 44 − l1。</div></div></div><div class="page" id="page-opt"><div class="opt-card"><h2>套裁参数</h2><div class="opt-grid"><label>锯口 mm<input id="opt_kerf" type="number" value="3"></label><label>端头修整 mm<input id="opt_trim" type="number" value="0"></label><label>压条专用原料 mm<input id="opt_beadLen" type="number" value="6000"></label><label>大小头固定长度 mm<input id="opt_sizeLen" type="number" value="2700"></label></div><div class="hint">框和大小头按同一组套裁；类别含“大小头”或长度等于大小头固定长度时，方案后自动加 △。压条自动只用 6000 原料。</div></div><div class="opt-card"><div style="display:flex;justify-content:space-between;align-items:center"><h2>原料长度（mm）</h2><button class="opt-btn sec" onclick="optAddRaw()">＋ 增加原料</button></div><div class="sheet-wrap"><table class="sheet"><thead><tr><th style="width:42px">#</th><th>原料长度</th><th style="width:58px">操作</th></tr></thead><tbody id="opt_rawBody"></tbody></table></div></div><div class="opt-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">零件明细</h2><div class="opt-row" style="margin-top:0"><button class="opt-btn sec" onclick="optAddPart()">＋ 增加零件</button><button class="opt-btn sec" onclick="optSample()">填入示例</button><button class="opt-btn sec" onclick="optImportFromMat()">从下料清单导入</button><button class="opt-btn danger" onclick="optClear()">清空</button></div></div><div class="sheet-wrap"><table class="sheet"><thead><tr><th style="width:42px">#</th><th>类别</th><th>长度 mm</th><th>数量</th><th style="width:58px">操作</th></tr></thead><tbody id="opt_partBody"></tbody></table></div><div class="opt-row"><button class="opt-btn" onclick="optRun()">开始优化</button><button class="opt-btn green" id="opt_csvBtn" onclick="optExportCSV()" disabled>导出 CSV</button><button class="opt-btn sec" onclick="optSave()">保存输入</button><button class="opt-btn sec" onclick="optLoad()">恢复输入</button></div><div id="opt_msg" class="opt-msg">录入后点击「开始优化」，或在上方下料清单里点「一键送到套裁」。</div></div><div id="opt_resultWrap" style="display:none"><div class="opt-card"><div class="summary" id="opt_summary"></div></div><div id="opt_categories"></div></div></div><div class="tabs"><button class="active" data-tab="draw"><span class="ico">📐</span>图纸</button><button data-tab="input"><span class="ico">📝</span>尺寸</button><button data-tab="param"><span class="ico">⚙️</span>参数</button><button data-tab="opt"><span class="ico">🪚</span>套裁</button></div><script>
-function switchTabByName(name){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));const page=document.getElementById('page-'+name);if(page)page.classList.add('active');document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));const btn=document.querySelector('.tabs button[data-tab="'+name+'"]');if(btn)btn.classList.add('active');window.scrollTo(0,0);}
-document.querySelectorAll('.tabs button').forEach(btn=>{btn.addEventListener('click',()=>switchTabByName(btn.dataset.tab));});
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="门窗画图">
+<title>门窗画图 + 套裁</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f2f3f5;color:#1a1a1a;font-size:15px;padding-bottom:env(safe-area-inset-bottom)}
+header{position:sticky;top:0;z-index:100;background:#1f2937;color:#fff;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top));display:flex;align-items:center;gap:8px}
+header h1{font-size:16px;margin:0;flex:1;white-space:nowrap}
+header button{background:#2563eb;color:#fff;border:0;padding:8px 12px;border-radius:8px;font-size:14px;font-weight:600;min-height:40px}
+header button.ghost{background:rgba(255,255,255,.15)}
+.tabs{position:fixed;bottom:0;left:0;right:0;z-index:100;background:#fff;display:flex;border-top:1px solid #e5e7eb;padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{flex:1;border:0;background:none;padding:10px 0 8px;font-size:11px;color:#6b7280;display:flex;flex-direction:column;align-items:center;gap:3px}
+.tabs button .ico{font-size:20px;line-height:1}
+.tabs button.active{color:#2563eb;font-weight:600}
+.page{display:none;padding:12px;padding-bottom:80px}
+.page.active{display:block}
+.card,.opt-card{background:#fff;border-radius:12px;padding:12px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.card h2,.opt-card h2{font-size:14px;margin:0 0 10px;color:#374151;border-left:3px solid #2563eb;padding-left:8px}
+.card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px}
+.card-head h2{margin:0}
+.copy-btn{background:#2563eb;color:#fff;border:0;padding:6px 12px;border-radius:6px;font-size:12px;font-weight:600;min-height:32px}
+.copy-btn.green{background:#16804a}
+.params{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.params label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#6b7280}
+.params input[type=number]{width:100%;border:1px solid #d1d5db;border-radius:8px;padding:10px;font-size:16px;background:#fafafa}
+.params .chk{flex-direction:row;align-items:center;gap:8px;font-size:13px;color:#374151}
+.params .chk input{width:20px;height:20px}
+.col-item{background:#fafafa;border:1px solid #e5e7eb;border-radius:10px;padding:10px;margin-bottom:10px;position:relative}
+.col-item .num{position:absolute;top:8px;right:44px;font-size:11px;color:#9ca3af}
+.col-item .field{margin-bottom:8px}
+.col-item .field:last-child{margin-bottom:0}
+.col-item .field label{display:block;font-size:11px;color:#6b7280;margin-bottom:3px}
+.col-item input[type=text]{width:100%;border:1px solid #d1d5db;border-radius:8px;padding:10px;font-size:16px;background:#fff}
+.col-del{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;border:0;background:#fee2e2;color:#b91c1c;font-size:16px;line-height:1}
+.add-btn{width:100%;border:2px dashed #93c5fd;background:#eff6ff;color:#2563eb;padding:14px;border-radius:10px;font-size:15px;font-weight:600}
+.hint{font-size:11px;color:#6b7280;line-height:1.6;margin-top:8px}
+#svgBox{background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.06);overflow:auto;padding:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border:1px solid #e5e7eb;padding:6px 4px;text-align:center}
+th{background:#f3f4f6;font-weight:600;font-size:12px;color:#374151}
+.fid-cell{color:#2563eb;font-weight:600;font-size:11px}
+.total{font-weight:700;color:#b91c1c;font-size:15px;margin-top:8px;text-align:right}
+.empty{text-align:center;color:#9ca3af;padding:40px 20px;font-size:14px}
+.empty .big{font-size:40px;margin-bottom:8px}
+.sheet-wrap{overflow-x:auto;border:1px solid #cfd8e3;border-radius:10px;background:#fff;margin-top:8px}
+.sheet{border-collapse:collapse;width:100%;min-width:420px;font-size:13px}
+.sheet th{background:#e9eef5;border:1px solid #cfd8e3;padding:6px 4px;font-weight:700;color:#334155;font-size:12px}
+.sheet td{border:1px solid #dbe3ed;padding:0;background:#fff}
+.sheet td.idx{background:#f5f7fa;color:#64748b;text-align:center;font-size:12px;width:42px;padding:6px 4px}
+.sheet td input{width:100%;border:0;outline:none;padding:9px 6px;font-size:14px;text-align:center;min-height:36px;background:transparent}
+.sheet td.num input{text-align:right}
+.sheet .del-cell{width:58px;text-align:center;background:#fff7f6}
+.sheet .del-cell button{border:0;background:#fee2e2;color:#b91c1c;border-radius:6px;padding:5px 8px;font-size:12px}
+.opt-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt-grid label{display:flex;flex-direction:column;gap:3px;font-size:11px;color:#6b7280}
+.opt-grid input{border:1px solid #d1d5db;border-radius:8px;padding:9px;font-size:15px;background:#fafafa}
+.opt-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.opt-btn{border:0;border-radius:8px;padding:8px 12px;font-size:13px;font-weight:600;background:#2563eb;color:#fff;min-height:36px}
+.opt-btn.sec{background:#eef3f8;color:#18324a}
+.opt-btn.green{background:#16804a}
+.opt-btn.danger{background:#fff;color:#b42318;border:1px solid #f0b7b0}
+.summary{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.metric{background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;padding:8px 10px}
+.metric span{font-size:11px;color:#6b7280;display:block}
+.metric b{font-size:16px;display:block;margin-top:2px}
+.tag{display:inline-block;border-radius:999px;padding:2px 8px;font-size:11px;background:#eaf2ff;color:#174ea6;margin:2px}
+.tag.err{background:#fef3f2;color:#b42318}
+.plan{font-weight:800}
+.tri{color:#b54708;font-weight:900}
+.opt-msg{margin-top:8px;padding:8px 10px;border-radius:8px;font-size:12px;background:#f8fafc;border-left:3px solid #94a3b8;color:#475569}
+.res-tablewrap{overflow-x:auto;border:1px solid #e5e7eb;border-radius:10px;margin-top:8px}
+.res-tablewrap table{width:100%;border-collapse:collapse;font-size:12px;min-width:480px}
+.res-tablewrap th,.res-tablewrap td{border-bottom:1px solid #e5e7eb;padding:6px 4px;text-align:center}
+.res-tablewrap th{background:#f3f4f6;font-weight:600;color:#374151}
+</style>
+</head>
+<body>
+<header>
+<h1>🪟 门窗画图 + 套裁</h1>
+<button class="ghost" onclick="loadDemo()">示例</button>
+<button onclick="run()">▶ 生成</button>
+</header>
+
+<div class="page active" id="page-draw">
+<div id="svgBox"><div class="empty"><div class="big">📐</div>点击右上角「生成」出图</div></div>
+<div class="card" style="margin-top:12px">
+  <div class="card-head"><h2>下料清单</h2><button class="copy-btn" onclick="copyMat()">复制</button></div>
+  <div id="matBox"><div class="empty" style="padding:20px">暂无数据</div></div>
+  <div style="margin-top:8px"><button class="copy-btn green" onclick="sendToOpt()">➡ 一键送到套裁</button></div>
+</div>
+<div class="card">
+  <div class="card-head"><h2>玻璃表</h2><button class="copy-btn" onclick="copyGlass()">复制</button></div>
+  <div id="glassBox"><div class="empty" style="padding:20px">暂无数据</div></div>
+  <div class="total" id="totalSq"></div>
+</div>
+</div>
+
+<div class="page" id="page-input">
+<div class="card"><h2>尺寸输入</h2><div id="colList"></div>
+<button class="add-btn" onclick="addCol()">＋ 加一列</button>
+<div class="hint">
+<b>宽</b>：mm，如 <code>1200</code><br>
+<b>高</b>：纯数字分段 <code>500 2100</code>，或带符号 <code>500 2100&gt;m</code><br>
+<b>竖挺/开启</b>：按段空格分隔，0=不切；<code>800&lt;m 800&gt;m</code> 左门右门；<code>800&lt;m 800&gt;</code> 左门右窗；<code>800&lt;m 800</code> 左门右固定。
+</div>
+</div>
+</div>
+
+<div class="page" id="page-param">
+<div class="card"><h2>画图线宽（mm）</h2>
+<div class="params">
+<label>框宽 frameMm<input type="number" id="p_frameMm" value="57"></label>
+<label>中挺宽 mullionMm<input type="number" id="p_mullionMm" value="79"></label>
+<label>窗扇宽 sashMm<input type="number" id="p_sashMm" value="45"></label>
+<label>门扇宽 doorSashMm<input type="number" id="p_doorSashMm" value="80"></label>
+</div></div>
+<div class="card"><h2>计算参数（mm）</h2>
+<div class="params">
+<label>压条宽<input type="number" id="p_beadW" value="22"></label>
+<label>框内扣<input type="number" id="p_frameInner" value="35"></label>
+<label>中挺内扣<input type="number" id="p_mullionInner" value="35"></label>
+<label>中挺加量<input type="number" id="p_midAdd" value="9"></label>
+<label>扇型材宽<input type="number" id="p_sashProfile" value="48"></label>
+<label>扇加量<input type="number" id="p_sashAdd" value="11"></label>
+<label>多列扇宽/分段扇高扣减<input type="number" id="p_sashWDeduct" value="50"></label>
+<label>门扇扣减<input type="number" id="p_doorDeduct" value="75"></label>
+<label>门槛厚<input type="number" id="p_threshold" value="20"></label>
+<label>半中挺<input type="number" id="p_halfMullion" value="15"></label>
+<label>玻璃扣宽 k1<input type="number" id="p_k1" value="15"></label>
+<label>玻璃扣高 l1<input type="number" id="p_l1" value="12"></label>
+<label>比例(px/mm)<input type="number" id="p_scale" value="0.1" step="0.01"></label>
+<label class="chk"><input type="checkbox" id="p_hideNum"> 隐藏编号</label>
+<label class="chk"><input type="checkbox" id="p_bottomAlign"> 下齐对齐</label>
+</div></div>
+</div>
+
+<div class="page" id="page-opt">
+<div class="opt-card"><h2>套裁参数</h2>
+<div class="opt-grid">
+<label>锯口 mm<input id="opt_kerf" type="number" value="3"></label>
+<label>端头修整 mm<input id="opt_trim" type="number" value="0"></label>
+<label>压条专用原料 mm<input id="opt_beadLen" type="number" value="6000"></label>
+<label>大小头固定长度 mm<input id="opt_sizeLen" type="number" value="2700"></label>
+</div></div>
+<div class="opt-card">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2>原料长度（mm）</h2><button class="opt-btn sec" onclick="optAddRaw()">＋ 增加原料</button></div>
+<div class="sheet-wrap"><table class="sheet"><thead><tr><th style="width:42px">#</th><th>原料长度</th><th style="width:58px">操作</th></tr></thead><tbody id="opt_rawBody"></tbody></table></div>
+</div>
+<div class="opt-card">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+<h2 style="margin:0">零件明细</h2>
+<div class="opt-row" style="margin-top:0">
+<button class="opt-btn sec" onclick="optAddPart()">＋ 增加零件</button>
+<button class="opt-btn sec" onclick="optSample()">填入示例</button>
+<button class="opt-btn sec" onclick="optImportFromMat()">从下料清单导入</button>
+<button class="opt-btn danger" onclick="optClear()">清空</button>
+</div></div>
+<div class="sheet-wrap"><table class="sheet"><thead><tr><th style="width:42px">#</th><th>类别</th><th>长度 mm</th><th>数量</th><th style="width:58px">操作</th></tr></thead><tbody id="opt_partBody"></tbody></table></div>
+<div class="opt-row">
+<button class="opt-btn" onclick="optRun()">开始优化</button>
+<button class="opt-btn green" id="opt_csvBtn" onclick="optExportCSV()" disabled>导出 CSV</button>
+<button class="opt-btn sec" onclick="optSave()">保存输入</button>
+<button class="opt-btn sec" onclick="optLoad()">恢复输入</button>
+</div>
+<div id="opt_msg" class="opt-msg">录入后点击「开始优化」。</div>
+</div>
+<div id="opt_resultWrap" style="display:none">
+<div class="opt-card"><div class="summary" id="opt_summary"></div></div>
+<div id="opt_categories"></div>
+</div>
+</div>
+
+<div class="tabs">
+<button class="active" data-tab="draw"><span class="ico">📐</span>图纸</button>
+<button data-tab="input"><span class="ico">📝</span>尺寸</button>
+<button data-tab="param"><span class="ico">⚙️</span>参数</button>
+<button data-tab="opt"><span class="ico">🪚</span>套裁</button>
+</div>
+
+<script>
+function switchTabByName(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const page=document.getElementById('page-'+name);
+  if(page)page.classList.add('active');
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+  const btn=document.querySelector('.tabs button[data-tab="'+name+'"]');
+  if(btn)btn.classList.add('active');
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('.tabs button').forEach(btn=>btn.addEventListener('click',()=>switchTabByName(btn.dataset.tab)));
 function P(){const g=id=>parseFloat(document.getElementById(id).value)||0;return{frameMm:g('p_frameMm'),mullionMm:g('p_mullionMm'),sashMm:g('p_sashMm'),doorSashMm:g('p_doorSashMm'),beadW:g('p_beadW'),frameInner:g('p_frameInner'),mullionInner:g('p_mullionInner'),midAdd:g('p_midAdd'),sashProfile:g('p_sashProfile'),sashAdd:g('p_sashAdd'),sashWDeduct:g('p_sashWDeduct'),sashHDeduct:g('p_sashWDeduct'),doorDeduct:g('p_doorDeduct'),threshold:g('p_threshold'),halfMullion:g('p_halfMullion'),k1:g('p_k1'),l1:g('p_l1'),scale:g('p_scale')||0.1,hideNum:document.getElementById('p_hideNum').checked,bottomAlign:document.getElementById('p_bottomAlign').checked};}
-let colsData=[];
+let colsData=[],SHAPES=[],LAST_MAT=[],LAST_GLASS=[];
 function addCol(w='',h='',v=''){colsData.push({w,h,v});renderColInputs();}
-function renderColInputs(){const box=document.getElementById('colList');if(!colsData.length){box.innerHTML='<div class="empty" style="padding:20px">还没有列，点下方加一列</div>';return;}box.innerHTML=colsData.map((c,i)=>`<div class="col-item"><span class="num">第 ${i+1} 列</span><button class="col-del" onclick="delCol(${i})">✕</button><div class="field"><label>宽度 (mm)</label><input type="text" inputmode="decimal" placeholder="如 1200" value="${c.w}" oninput="colsData[${i}].w=this.value"></div><div class="field"><label>高度分段 (可写数字或带符号)</label><input type="text" inputmode="text" placeholder="如 500 2100>m" value="${c.h}" oninput="colsData[${i}].h=this.value"></div><div class="field"><label>竖挺/开启（每段用空格分隔）</label><input type="text" inputmode="text" placeholder="如 0 800<m 800>m" value="${c.v}" oninput="colsData[${i}].v=this.value"></div></div>`).join('');}
+function renderColInputs(){const box=document.getElementById('colList');if(!colsData.length){box.innerHTML='<div class="empty" style="padding:20px">还没有列</div>';return;}box.innerHTML=colsData.map((c,i)=>`<div class="col-item"><span class="num">第 ${i+1} 列</span><button class="col-del" onclick="delCol(${i})">✕</button><div class="field"><label>宽度 (mm)</label><input type="text" value="${c.w}" oninput="colsData[${i}].w=this.value"></div><div class="field"><label>高度分段</label><input type="text" value="${c.h}" oninput="colsData[${i}].h=this.value"></div><div class="field"><label>竖挺/开启</label><input type="text" value="${c.v}" oninput="colsData[${i}].v=this.value"></div></div>`).join('');}
 function delCol(i){colsData.splice(i,1);renderColInputs();}
 function loadDemo(){colsData=[{w:'630',h:'500 1200<',v:''},{w:'1330',h:'500 1200',v:''},{w:'1600',h:'500 2100',v:'0 800<m 800>m'}];renderColInputs();switchTabByName('draw');run();}
 function baseSpec(s){if(!s)return'';const str=String(s);for(const sep of['|','｜',':','：','#']){const p=str.indexOf(sep);if(p>-1)return str.substring(0,p);}return str;}
@@ -13,49 +206,184 @@ function isDoorSpec(s){if(!s)return false;return /[门mMdD]/.test(baseSpec(s));}
 function hasSym(s){if(!s)return false;return /[<>＜＞→←^vV]|->|<-/.test(baseSpec(s));}
 function getDir(s){if(!s)return'';const str=baseSpec(s);const isDoor=isDoorSpec(str);const r=str.indexOf('→')>-1||str.indexOf('->')>-1||/[>＞]/.test(str);const l=str.indexOf('←')>-1||str.indexOf('<-')>-1||/[<＜]/.test(str);if(r&&l)return isDoor?'MPB':'PB';if(l)return isDoor?'DL':'L';if(r)return isDoor?'DR':'R';if(isDoor)return'DL';return'';}
 function getVee(s){if(!s)return'';const str=baseSpec(s);if(isDoorSpec(str))return'';let res='';if(str.indexOf('^')>-1)res+='U';if(/[vV]/.test(str))res+='D';return res;}
-function getBars(s){if(!s)return[];const str=String(s);let sep=null;for(const x of['|','｜',':','：','#']){if(str.indexOf(x)>-1){sep=x;break;}}if(!sep)return[];const bars=[];for(const p of str.split(sep).slice(1)){const t=p.trim();if(!t)continue;const fromBottom=/[bB底]/.test(t);const v=parseFloat(t.replace(/[^0-9.]/g,''));if(!isNaN(v)&&v>0)bars.push({val:v,fromBottom});}return bars;}
-let SHAPES=[],LAST_MAT=[],LAST_GLASS=[],LAST_TOTAL_SQ=0;
-function parseHSegments(hStr){const raw=String(hStr||'').trim();if(!raw)return[];const tokens=raw.split(/[,，\s]+/).filter(Boolean);const segs=[];for(const tk of tokens){if(/^\d+(\.\d+)?$/.test(tk)){segs.push({h:parseFloat(tk),dir:'',vee:'',bars:[],isDoor:false});continue;}const m=tk.match(/^(\d+(?:\.\d+)?)(.*)$/);if(m){const num=parseFloat(m[1]);const rest=m[2];segs.push({h:num,dir:getDir(rest),vee:getVee(rest),bars:getBars(rest),isDoor:isDoorSpec(rest)});}else if(segs.length){const last=segs[segs.length-1];last.dir=getDir(tk)||last.dir;last.vee=getVee(tk)||last.vee;last.bars=getBars(tk).concat(last.bars);if(isDoorSpec(tk))last.isDoor=true;}}return segs;}
+function getBars(s){if(!s)return[];const str=String(s);let sep=null;for(const x of['|','｜',':','：','#']){if(str.indexOf(x)>-1){sep=x;break;}}if(!sep)return[];const bars=[];for(const p of str.split(sep).slice(1)){const t=p.trim();if(!t)continue;const fb=/[bB底]/.test(t);const v=parseFloat(t.replace(/[^0-9.]/g,''));if(!isNaN(v)&&v>0)bars.push({val:v,fromBottom:fb});}return bars;}
+function parseHSegments(hStr){const raw=String(hStr||'').trim();if(!raw)return[];const tokens=raw.split(/[,，\s]+/).filter(Boolean);const segs=[];for(const tk of tokens){if(/^\d+(\.\d+)?$/.test(tk)){segs.push({h:parseFloat(tk),dir:'',vee:'',bars:[],isDoor:false});continue;}const m=tk.match(/^(\d+(?:\.\d+)?)(.*)$/);if(m){segs.push({h:parseFloat(m[1]),dir:getDir(m[2]),vee:getVee(m[2]),bars:getBars(m[2]),isDoor:isDoorSpec(m[2])});}else if(segs.length){const last=segs[segs.length-1];last.dir=getDir(tk)||last.dir;last.vee=getVee(tk)||last.vee;last.bars=getBars(tk).concat(last.bars);if(isDoorSpec(tk))last.isDoor=true;}}return segs;}
 function parseVBySegment(vStr,hCount){const raw=String(vStr||'').trim();if(!raw)return[];const all=raw.split(/[,，\s]+/).filter(Boolean);if(hCount<=1)return[all];const out=[];let idx=0;for(let j=0;j<hCount;j++){if(j===hCount-1)out.push(all.slice(idx));else out.push([all[idx]||'']);idx++;}return out;}
-function parseSubCells(colW,segToks,fallbackDir,fallbackIsDoor){const toks=(segToks||[]).filter(t=>t&&t!=='0');if(!toks.length)return[{w:colW,dir:fallbackDir||'',isDoor:!!fallbackIsDoor,raw:''}];const pts=toks.map(tk=>({pos:parseNum(tk),tk})).filter(x=>x.pos>0&&x.pos<colW).sort((a,b)=>a.pos-b.pos);if(!pts.length)return[{w:colW,dir:fallbackDir||'',isDoor:!!fallbackIsDoor,raw:''}];const cells=[];let prev=0;for(let i=0;i<pts.length;i++){const cur=pts[i];const nextPos=(i<pts.length-1)?pts[i+1].pos:colW;cells.push({w:nextPos-prev,dir:getDir(cur.tk)||fallbackDir||'',isDoor:isDoorSpec(cur.tk)||!!fallbackIsDoor,raw:cur.tk,pos:cur.pos});prev=nextPos;}if(cells.length>=2){cells[0].dir=getDir(pts[0].tk)||fallbackDir||'';cells[0].isDoor=isDoorSpec(pts[0].tk)||!!fallbackIsDoor;cells[0].raw=pts[0].tk;for(let i=1;i<cells.length;i++){const pt=pts[i]||pts[pts.length-1];cells[i].dir=getDir(pt.tk)||fallbackDir||'';cells[i].isDoor=isDoorSpec(pt.tk)||!!fallbackIsDoor;cells[i].raw=pt.tk;}}else{cells[0].dir=getDir(pts[0].tk)||fallbackDir||'';cells[0].isDoor=isDoorSpec(pts[0].tk)||!!fallbackIsDoor;cells[0].raw=pts[0].tk;}return cells;}
-function assignFids(cols){let fid=1;for(const col of cols){const segTokens=parseVBySegment(col.vRaw,col.h.length);for(let j=0;j<col.h.length;j++){const cells=parseSubCells(col.w,segTokens[j]||[],col.hDirs[j]||'',col.hIsDoor[j]);const splitPoints=[0];let acc=0;for(const c of cells){acc+=c.w;if(acc>0&&acc<col.w)splitPoints.push(acc);}splitPoints.sort((a,b)=>a-b);const uniq=[splitPoints[0]];for(let k=1;k<splitPoints.length;k++)if(splitPoints[k]-uniq[uniq.length-1]>1)uniq.push(splitPoints[k]);col.blockFids=col.blockFids||[];col.blockFids[j]=[];for(let k=0;k<uniq.length-1;k++)col.blockFids[j].push(fid++);}}}
-function run(){if(!colsData.length){alert('请先在「尺寸」页添加列');return;}const p=P();SHAPES=[];const cols=[];let totalWmm=0,maxColHmm=0;for(const cd of colsData){const wVal=parseNum(cd.w);if(!wVal||wVal<=0)continue;const segs=parseHSegments(cd.h);const hArr=segs.map(s=>s.h);const hDirs=segs.map(s=>s.dir||'');const hVees=segs.map(s=>s.vee||'');const hBars=segs.map(s=>s.bars||[]);const hIsDoor=segs.map(s=>!!s.isDoor);const vRaw=String(cd.v||'').trim();let vArr=vRaw?vRaw.split(/[,，\s]+/).filter(Boolean):[];let colHmm=hArr.reduce((a,b)=>a+b,0);if(colHmm>maxColHmm)maxColHmm=colHmm;cols.push({w:wVal,h:hArr,v:vArr,vRaw,hDirs,hVees,hBars,hIsDoor,colHmm,hasSash:false,hasDoor:false,hasLocalSplit:false,doorBlockIdx:-1,doorLeafCount:0,blockSpecs:[],blockFids:[]});totalWmm+=wVal;}if(!cols.length||maxColHmm<=0){alert('请至少填一列有效的宽度和高度');return;}const totalHmm=maxColHmm;const singleCol=(cols.length===1);for(const col of cols){const segTokens=parseVBySegment(col.vRaw,col.h.length);for(let j=0;j<col.h.length;j++){const toks=(segTokens[j]||[]).filter(t=>t!=='0');if(toks.length>1)col.hasLocalSplit=true;let dCount=0;for(const tk of toks){if(isDoorSpec(tk)||['DL','DR','MPB','MPR','MPL'].includes(getDir(tk)))dCount++;}if(col.hIsDoor&&col.hIsDoor[j])dCount++;if(dCount>0){col.hasDoor=true;col.doorBlockIdx=j;col.doorLeafCount=Math.max(1,dCount);}}}assignFids(cols);let hasAnySash=false,sashBlockH=0,sumSashNet=0,winTotalWmm=0,winColsCount=0,fixedColsCount=0;for(const col of cols){if(col.hasDoor||col.hasLocalSplit)continue;winTotalWmm+=col.w;winColsCount++;let has=col.hDirs.some((d,i)=>d!==''||col.hVees[i]!=='');if(!has)has=col.v.some(v=>hasSym(v));col.hasSash=has;if(has){hasAnySash=true;sumSashNet+=(col.w-(singleCol?2*p.frameInner:p.sashWDeduct));for(let k=0;k<col.h.length;k++){const isSashBlk=k<col.hDirs.length&&(col.hDirs[k]!==''||col.hVees[k]!=='');if(isSashBlk&&col.h[k]>sashBlockH)sashBlockH=col.h[k];}}else fixedColsCount++;}const winMullions=Math.max(0,winColsCount-1);let fixedNetW=0;if(sumSashNet>0&&fixedColsCount>0)fixedNetW=(winTotalWmm-2*p.frameInner-sumSashNet-winMullions*p.mullionInner)/fixedColsCount;const materials=[],glasses=[];let matSeq=0;const addMat=(cat,len,qty,fid)=>{if(len<=0||qty<=0)return;len=Math.round(len*10)/10;const ex=materials.find(m=>m.cat===cat&&Math.abs(m.len-len)<0.01);if(ex){ex.qty+=qty;if(fid){ex.fids.push(fid);ex.fid=Math.min(ex.fid,fid);}}else materials.push({cat,len,qty,seq:matSeq++,fid:fid||0,fids:fid?[fid]:[]});};const addGlass=(w,h,qty,fid)=>{if(w<=0||h<=0||qty<=0)return;w=Math.round(w);h=Math.round(h);const ex=glasses.find(g=>g.w===w&&g.h===h);if(ex){ex.qty+=qty;if(fid){ex.fids.push(fid);ex.fid=Math.min(ex.fid,fid);}}else glasses.push({w,h,qty,seq:matSeq++,fid:fid||0,fids:fid?[fid]:[]});};let gIdx=0;while(gIdx<cols.length){const cur=cols[gIdx];const isDoor=cur.hasDoor;let grpW=cur.w;const grpH=cur.colHmm;let j=gIdx+1;while(j<cols.length&&cols[j].hasDoor===isDoor&&Math.abs(cols[j].colHmm-grpH)<1){grpW+=cols[j].w;j++;}if(isDoor){addMat('框',grpW,1);addMat('框(大小头)',grpH,2);}else{addMat('框',grpW,2);addMat('框',grpH,2);}gIdx=j;}for(let i=0;i<cols.length-1;i++){if(cols[i].hasDoor===cols[i+1].hasDoor&&Math.abs(cols[i].colHmm-cols[i+1].colHmm)<1)addMat('中挺',cols[i].colHmm-2*p.frameInner+p.midAdd,1);}for(const col of cols){const segTokens=parseVBySegment(col.vRaw,col.h.length);for(let j=0;j<col.h.length;j++){const cells=parseSubCells(col.w,segTokens[j]||[],col.hDirs[j]||'',col.hIsDoor[j]);const fids=col.blockFids[j]||[];const hSeg=col.h[j];if(cells.length>1){addMat('中挺',hSeg-2*p.frameInner+p.midAdd,cells.length-1);for(let k=0;k<cells.length;k++){const cell=cells[k];const fid=fids[k]||0;const cellW=cell.w-2*p.frameInner;const isDoor=cell.isDoor||['DL','DR','MPB','MPR','MPL'].includes(cell.dir);const isSash=!isDoor&&(cell.dir!==''||hasSym(cell.raw));if(isDoor){const sw=cellW+p.sashAdd;const sh=hSeg-p.halfMullion-p.threshold+p.sashAdd;addMat('门扇',sw,2,fid);addMat('门扇',sh,2,fid);const bw=sw-2*p.doorDeduct,bh=sh-2*p.doorDeduct-2*p.beadW;addMat('压条',bw,2,fid);addMat('压条',bh,2,fid);addGlass(bw-p.k1,bh+44-p.l1,1,fid);addMat('门槛',cellW+p.midAdd,1,fid);}else if(isSash){const sw=cellW+p.sashAdd;const sh=hSeg-2*p.frameInner+p.sashAdd;addMat('扇',sw,2,fid);addMat('扇',sh,2,fid);const bw=sw-2*p.sashProfile,bh=sh-2*p.sashProfile-2*p.beadW;addMat('压条',bw,2,fid);addMat('压条',bh,2,fid);addGlass(bw-p.k1,bh+44-p.l1,1,fid);}else{const fw=cellW;const fh=hSeg-2*p.frameInner-2*p.beadW;addMat('压条',fw,2,fid);addMat('压条',fh,2,fid);addGlass(fw-p.k1,fh+44-p.l1,1,fid);}}continue;}if(col.hasDoor){const doorH=(col.doorBlockIdx>=0&&col.doorBlockIdx<col.h.length)?col.h[col.doorBlockIdx]:col.colHmm;const sashH=doorH-p.halfMullion-p.threshold+p.sashAdd;const doorNetW=col.w-2*p.frameInner;const fid=fids[0]||0;if(col.doorLeafCount>=2){const sashW=Math.round((doorNetW+4)/2);addMat('门扇',sashW,4,fid);addMat('门扇',sashH,4,fid);const bw=sashW-2*p.doorDeduct,bh=sashH-2*p.doorDeduct-2*p.beadW;addMat('压条',bw,4,fid);addMat('压条',bh,4,fid);addGlass(bw-p.k1,bh+44-p.l1,2,fid);addMat('假中挺',sashH,1,fid);}else{const sashW=doorNetW+p.sashAdd;addMat('门扇',sashW,2,fid);addMat('门扇',sashH,2,fid);const bw=sashW-2*p.doorDeduct,bh=sashH-2*p.doorDeduct-2*p.beadW;addMat('压条',bw,2,fid);addMat('压条',bh,2,fid);addGlass(bw-p.k1,bh+44-p.l1,1,fid);}addMat('门槛',col.w-2*p.frameInner+p.midAdd,1);continue;}const wDeduct=singleCol?2*p.frameInner:p.sashWDeduct;const singleBlock=(col.h.length===1);let isSash=(col.hDirs&&col.hDirs[j])||(col.hVees&&col.hVees[j]);if(!isSash&&col.v&&col.v[j]&&hasSym(col.v[j]))isSash=true;const fid=fids[0]||0;if(isSash){const sw=col.w-wDeduct+p.sashAdd;const hDeduct=singleBlock?2*p.frameInner:p.sashHDeduct;const sh=col.h[j]-hDeduct+p.sashAdd;addMat('扇',sh,2,fid);addMat('扇',sw,2,fid);const bw=sw-2*p.sashProfile,bh=sh-2*p.sashProfile-2*p.beadW;addMat('压条',bw,2,fid);addMat('压条',bh,2,fid);addGlass(bw-p.k1,bh+44-p.l1,1,fid);}else{let fw=col.hasSash?col.w-wDeduct:(sumSashNet>0&&fixedColsCount>0?fixedNetW:col.w-2*p.frameInner);let fh=(j===0&&hasAnySash&&sashBlockH>0)?col.colHmm-2*p.frameInner-(sashBlockH-(singleBlock?2*p.frameInner:p.sashHDeduct))-p.mullionInner-2*p.beadW:col.h[j]-2*p.frameInner-2*p.beadW;addMat('压条',fw,2,fid);addMat('压条',fh,2,fid);addGlass(fw-p.k1,fh+44-p.l1,1,fid);}}}const catOrder={'框':1,'框(大小头)':2,'门槛':3,'中挺':4,'假中挺':5,'扇':6,'门扇':7,'压条':8};materials.sort((a,b)=>{const ca=catOrder[a.cat]||99,cb=catOrder[b.cat]||99;if(ca!==cb)return ca-cb;if(a.cat==='压条'||a.cat==='扇'||a.cat==='门扇')return(a.fid||0)-(b.fid||0)||(a.seq-b.seq);return b.len-a.len;});glasses.sort((a,b)=>(a.fid||0)-(b.fid||0)||(a.seq-b.seq));LAST_MAT=materials;LAST_GLASS=glasses;LAST_TOTAL_SQ=Math.round(glasses.reduce((s,g)=>s+g.w*g.h*g.qty/1e6,0)*1000)/1000;const hasAnyDoor=cols.some(c=>c.hasDoor);const windowAreaSq=Math.round((totalWmm*totalHmm/1e6)*1000)/1000;renderMatTable(materials);renderGlassTable(glasses);drawAll(cols,totalWmm,totalHmm,p,windowAreaSq,hasAnyDoor);switchTabByName('draw');}
-function fidLabel(fids){if(!fids||!fids.length)return'';const sorted=[...new Set(fids)].sort((a,b)=>a-b);return sorted.map(f=>'F'+f).join(',');}
-function renderMatTable(materials){if(!materials.length){document.getElementById('matBox').innerHTML='<div class="empty" style="padding:20px">无数据</div>';return;}let html='<table><tr><th>编号</th><th>类别</th><th>长度(mm)</th><th>数量</th></tr>';for(const m of materials){const showFid=(m.cat==='压条'||m.cat==='扇'||m.cat==='门扇')?fidLabel(m.fids):'';html+=`<tr><td class="fid-cell">${showFid}</td><td>${m.cat}</td><td>${m.len}</td><td>${m.qty}</td></tr>`;}html+='</table>';document.getElementById('matBox').innerHTML=html;}
-function renderGlassTable(glasses){if(!glasses.length){document.getElementById('glassBox').innerHTML='<div class="empty" style="padding:20px">无数据</div>';document.getElementById('totalSq').textContent='';return;}let html='<table><tr><th>编号</th><th>宽</th><th>高</th><th>数量</th><th>平方</th></tr>';let total=0;for(const g of glasses){const sq=+(g.w*g.h/1e6).toFixed(3);total+=g.w*g.h*g.qty/1e6;html+=`<tr><td class="fid-cell">${fidLabel(g.fids)}</td><td>${g.w}</td><td>${g.h}</td><td>${g.qty}</td><td>${sq.toFixed(3)}</td></tr>`;}html+='</table>';document.getElementById('glassBox').innerHTML=html;document.getElementById('totalSq').textContent='总平方：'+total.toFixed(3)+' ㎡';}
-function copyMat(){if(!LAST_MAT.length){alert('暂无下料数据');return;}let txt='编号\t类别\t长度(mm)\t数量\n';for(const m of LAST_MAT){const showFid=(m.cat==='压条'||m.cat==='扇'||m.cat==='门扇')?fidLabel(m.fids):'';txt+=`${showFid}\t${m.cat}\t${m.len}\t${m.qty}\n`;}copyText(txt,'下料清单已复制');sendToOpt();}
-function copyGlass(){if(!LAST_GLASS.length){alert('暂无玻璃数据');return;}let txt='编号\t宽\t高\t数量\t平方\n';let total=0;for(const g of LAST_GLASS){const sq=+(g.w*g.h/1e6).toFixed(3);total+=g.w*g.h*g.qty/1e6;txt+=`${fidLabel(g.fids)}\t${g.w}\t${g.h}\t${g.qty}\t${sq.toFixed(3)}\n`;}txt+='\t总平方\t\t\t'+total.toFixed(3)+'㎡\n';copyText(txt,'玻璃表已复制');}
-function copyText(txt,msg){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(()=>alert(msg)).catch(()=>fallbackCopy(txt,msg));}else fallbackCopy(txt,msg);}
-function fallbackCopy(txt,msg){const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.top='0';ta.style.left='0';ta.style.opacity='0';ta.style.fontSize='16px';document.body.appendChild(ta);ta.focus();ta.select();ta.setSelectionRange(0,txt.length);try{document.execCommand('copy');alert(msg);}catch(e){alert('复制失败');}document.body.removeChild(ta);}
-const OPT_STORE_KEY="cutting_online_input_v2";let optResult=null;const $=id=>document.getElementById(id);
-function optNum(v){if(v===null||v===undefined)return NaN;if(typeof v==="number")return v;const m=String(v).replace(/,/g,"").match(/-?\d+(?:\.\d+)?/);return m?parseFloat(m[0]):NaN;}
-function optFmt(n){return Math.round((n||0)*100)/100;}
-function optEsc(s){return String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));}
-function optShow(type,msg){const el=$("opt_msg");el.className="opt-msg "+(type||"");el.textContent=msg||"";}
-function optRawRows(){return [...document.querySelectorAll("#opt_rawBody tr")].map(tr=>optNum(tr.querySelector(".rawLen").value)).filter(x=>isFinite(x)&&x>0);}
-function optPartRows(){const out=[];document.querySelectorAll("#opt_partBody tr").forEach(tr=>{const cat=tr.querySelector(".cat").value.trim();const len=optNum(tr.querySelector(".len").value);let qty=optNum(tr.querySelector(".qty").value);if(!isFinite(qty)||qty<=0)qty=1;if(isFinite(len)&&len>0)out.push({cat:cat||"未分类",len,qty:Math.floor(qty)});});return out;}
-function optAddRaw(v){const tr=document.createElement("tr");tr.innerHTML=`<td class="idx"></td><td class="num"><input class="rawLen" inputmode="decimal" value="${v??""}"></td><td class="del-cell"><button onclick="this.closest('tr').remove();optRenumber()">删除</button></td>`;$("opt_rawBody").appendChild(tr);optRenumber();}
-function optAddPart(cat,len,qty){const tr=document.createElement("tr");tr.innerHTML=`<td class="idx"></td><td><input class="cat" value="${optEsc(cat??"")}" placeholder="框/扇/压条"></td><td class="num"><input class="len" inputmode="decimal" value="${len??""}"></td><td class="num"><input class="qty" inputmode="numeric" value="${qty??1}"></td><td class="del-cell"><button onclick="this.closest('tr').remove();optRenumber()">删除</button></td>`;$("opt_partBody").appendChild(tr);optRenumber();}
-function optRenumber(){[...$("opt_rawBody").querySelectorAll("tr")].forEach((tr,i)=>tr.querySelector(".idx").textContent=i+1);[...$("opt_partBody").querySelectorAll("tr")].forEach((tr,i)=>tr.querySelector(".idx").textContent=i+1);}
-function optClear(){if(!confirm("确定清空套裁输入？"))return;$("opt_rawBody").innerHTML="";$("opt_partBody").innerHTML="";optAddRaw(6000);optAddRaw(6400);optAddPart("框","",1);optResult=null;$("opt_resultWrap").style.display="none";$("opt_csvBtn").disabled=true;optShow("","已清空。");}
-function optSample(){$("opt_rawBody").innerHTML="";$("opt_partBody").innerHTML="";optAddRaw(6000);optAddRaw(6400);[["框",1000,1],["框",1000,1],["框",1000,1],["框",1000,1],["框",1000,1],["框",1000,1],["大小头",2700,1],["大小头",2700,1]].forEach(x=>optAddPart(...x));optShow("ok","已填入示例。");}
-function optImportFromMat(){if(!LAST_MAT.length){alert('请先在「图纸」页点「生成」');return;}$("opt_rawBody").innerHTML="";$("opt_partBody").innerHTML="";optAddRaw(6000);optAddRaw(6400);const merged={};for(const m of LAST_MAT){const key=m.cat+'|'+m.len;if(!merged[key])merged[key]={cat:m.cat,len:m.len,qty:0};merged[key].qty+=m.qty;}const arr=Object.values(merged).sort((a,b)=>a.cat.localeCompare(b.cat)||b.len-a.len);for(const x of arr)optAddPart(x.cat,x.len,x.qty);$("opt_beadLen").value=6000;$("opt_sizeLen").value=2700;optShow("ok","已导入下料清单，请点击「开始优化」。");}
-function sendToOpt(){optImportFromMat();optRun();switchTabByName('opt');}
-function optBuildCategories(parts,sizeLen){const groups={};for(const p of parts){const isSH=p.cat.includes("大小头")||Math.abs(p.len-sizeLen)<0.01;let groupName=p.cat;if(p.cat==='框'||p.cat==='框(大小头)'||p.cat.includes('大小头'))groupName='框';if(p.cat==='扇')groupName='扇';if(p.cat==='门扇')groupName='门扇';if(p.cat==='压条')groupName='压条';if(p.cat==='中挺')groupName='中挺';if(p.cat==='门槛')groupName='门槛';if(p.cat==='假中挺')groupName='假中挺';if(!groups[groupName])groups[groupName]={name:groupName,parts:[],totalPieces:0,totalNet:0,remainPieces:0,bars:[],groups:[],totalRawLen:0,totalRem:0,utilNet:0,error:"",sizeHeadLens:{}};const c=groups[groupName];if(isSH)c.sizeHeadLens[p.len]=true;const found=c.parts.find(x=>x.len===p.len);if(found)found.qty+=p.qty;else c.parts.push({len:p.len,qty:p.qty});c.totalPieces+=p.qty;c.totalNet+=p.len*p.qty;}const order=['框','门槛','中挺','假中挺','扇','门扇','压条'];return order.filter(n=>groups[n]).map(n=>groups[n]).concat(Object.values(groups).filter(g=>!order.includes(g.name)));}
-function optDfs(parts,cap,kerf,maxNodes){let bestNet=-1,bestWeight=0,bestCounts=[],cur=parts.map(()=>0),nodes=0;function rec(i,usedW,usedN){if(nodes++>maxNodes)return;if(i>=parts.length){if(usedN>bestNet||(Math.abs(usedN-bestNet)<1e-9&&usedW>bestWeight)){bestNet=usedN;bestWeight=usedW;bestCounts=cur.slice();}return;}const p=parts[i],w=p.len+kerf;const max=Math.min(p.qty,Math.floor((cap-usedW)/w));for(let k=max;k>=0;k--){cur[i]=k;rec(i+1,usedW+k*w,usedN+k*p.len);if(nodes>maxNodes)break;}cur[i]=0;}rec(0,0,0);return{bestNet,bestWeight,bestCounts};}
-function optCloneParts(parts){return parts.map(p=>({len:p.len,qty:p.qty}));}
-function optOptimize(cats,raws,kerf,trim,beadLen){for(const c of cats){c.parts.sort((a,b)=>b.len-a.len);const bead=c.name.includes("压条");const usable=raws.filter(x=>!bead||Math.abs(x-beadLen)<0.01);if(!usable.length){c.error="压条未找到可用的 "+beadLen+" 型材";continue;}const maxRaw=Math.max(...usable);if(c.parts[0].len+kerf>maxRaw-trim){c.error="最长零件超过可用型材";continue;}const totalPieces=c.parts.reduce((s,p)=>s+p.qty,0);const remainParts=optCloneParts(c.parts);let remain=totalPieces;const bars=[];let guard=0;while(remain>0&&guard++<5000){let best=null;for(const raw of usable){const cap=raw-trim;if(!remainParts.some(p=>p.qty>0&&p.len+kerf<=cap))continue;const r=optDfs(remainParts,cap,kerf,15000);if(r.bestNet<=0)continue;const cuts=r.bestCounts.reduce((s,x)=>s+x,0);if(!best||cuts>best.cuts||(cuts===best.cuts&&r.bestNet>best.net)||(cuts===best.cuts&&r.bestNet===best.net&&raw<best.rawLen))best={rawLen:raw,counts:r.bestCounts,net:r.bestNet,cuts};}if(!best)break;const items=[];best.counts.forEach((cnt,i)=>{if(cnt>0){remainParts[i].qty-=cnt;remain-=cnt;for(let m=0;m<cnt;m++)items.push(remainParts[i].len);}});const rem=Math.max(0,best.rawLen-best.net-best.cuts*kerf);bars.push({rawLen:best.rawLen,items,rem});}c.remainPieces=remain;c.bars=bars;const groups=[];let totalRaw=0,totalRem=0;for(const bar of bars){totalRaw+=bar.rawLen;totalRem+=bar.rem;const its=bar.items.slice().sort((a,b)=>b-a);const isSH=len=>Object.prototype.hasOwnProperty.call(c.sizeHeadLens,len)||Object.keys(c.sizeHeadLens).some(k=>Math.abs(parseFloat(k)-len)<0.01);const arr=[];let last=-1,count=0;const flush=()=>{if(count){let label=String(last);if(isSH(last))label+="△";arr.push(label+"×"+count);}};for(const len of its){if(len===last)count++;else{flush();last=len;count=1;}}flush();const plan=arr.join(" + "),has=bar.items.some(isSH),net=bar.items.reduce((s,x)=>s+x,0);const found=groups.find(g=>g.rawLen===bar.rawLen&&g.plan===plan);if(found){found.count++;if(has)found.hasSizeHead=true;}else groups.push({rawLen:bar.rawLen,plan,net,cuts:bar.items.length,rem:Math.round(bar.rem),count:1,hasSizeHead:has});}c.groups=groups;c.totalRawLen=totalRaw;c.totalRem=totalRem;c.utilNet=totalRaw?c.totalNet/totalRaw*100:0;}}
-function optRender(){$("opt_resultWrap").style.display="block";const allP=optResult.cats.reduce((s,c)=>s+c.totalPieces,0);const done=optResult.cats.reduce((s,c)=>s+c.totalPieces-c.remainPieces,0);const bars=optResult.cats.reduce((s,c)=>s+c.bars.length,0);const net=optResult.cats.reduce((s,c)=>s+c.totalNet,0);const rem=optResult.cats.reduce((s,c)=>s+c.totalRem,0);const raw=optResult.cats.reduce((s,c)=>s+c.totalRawLen,0);const util=raw?net/raw*100:0;$("opt_summary").innerHTML=[["总件数",allP],["完成件数",done],["使用根数",bars],["净利用率",util.toFixed(2)+"%"],["净总长",optFmt(net)],["总余料",optFmt(Math.round(rem))],["原料总长",optFmt(raw)],["类别数",optResult.cats.length]].map(([k,v])=>`<div class="metric"><span>${k}</span><b>${v}</b></div>`).join("");const box=$("opt_categories");box.innerHTML="";for(const c of optResult.cats){const sec=document.createElement("div");sec.className="opt-card";const usable=c.name.includes("压条")?optResult.raws.filter(x=>Math.abs(x-optResult.beadLen)<0.01):optResult.raws;const specs=usable.map(raw=>{const n=c.bars.filter(b=>b.rawLen===raw).length;return n?`<div>${optFmt(raw)} mm × ${n} 根</div>`:"";}).join("");sec.innerHTML=`<div style="font-size:15px;font-weight:800;margin-bottom:6px">【${optEsc(c.name)}】</div><div>${[`件数 ${c.totalPieces}`,`根数 ${c.bars.length}`,`净长 ${optFmt(c.totalNet)}`,`余料 ${optFmt(Math.round(c.totalRem))}`].map(x=>`<span class="tag">${x}</span>`).join("")}<span class="tag ${c.error?"err":""}">${c.error?optEsc(c.error):"利用率 "+c.utilNet.toFixed(2)+"%"}</span></div>${specs?`<div style="font-size:12px;color:#475569;margin:6px 0">${specs}</div>`:""}`;if(c.groups.length){const t=document.createElement("div");t.className="res-tablewrap";t.innerHTML=`<table><thead><tr><th>序号</th><th>原料长</th><th>切割方案</th><th>净长</th><th>余料</th><th>根数</th></tr></thead><tbody>${c.groups.map((g,i)=>`<tr${g.hasSizeHead?' style="border-bottom:2px solid #111"':""}><td>${i+1}</td><td>${optFmt(g.rawLen)}</td><td class="plan">${optEsc(g.plan).replace(/△/g,'<span class="tri">△</span>')}</td><td>${optFmt(g.net)}</td><td>${optFmt(g.rem)}</td><td>${g.count}</td></tr>`).join("")}</tbody></table>`;sec.appendChild(t);}box.appendChild(sec);}}
-function optAoa(){const a=[];a.push(["总件数","完成件数","使用总根数","净利用率","净总长","总余料","原料总长"]);const allP=optResult.cats.reduce((s,c)=>s+c.totalPieces,0),done=optResult.cats.reduce((s,c)=>s+c.totalPieces-c.remainPieces,0),bars=optResult.cats.reduce((s,c)=>s+c.bars.length,0),net=optResult.cats.reduce((s,c)=>s+c.totalNet,0),rem=optResult.cats.reduce((s,c)=>s+c.totalRem,0),raw=optResult.cats.reduce((s,c)=>s+c.totalRawLen,0);a.push([allP,done,bars,raw?(net/raw*100).toFixed(2)+"%":"0.00%",optFmt(net),Math.round(rem),optFmt(raw)]);a.push([]);a.push(["类别","件数","根数","净长","余料","利用率/错误"]);optResult.cats.forEach(c=>a.push([c.name,c.totalPieces,c.bars.length,optFmt(c.totalNet),Math.round(c.totalRem),c.error||c.utilNet.toFixed(2)+"%"]));optResult.cats.forEach(c=>{a.push([]);a.push(["【"+c.name+"】切割方案"]);const usable=c.name.includes("压条")?optResult.raws.filter(x=>Math.abs(x-optResult.beadLen)<0.01):optResult.raws;usable.forEach(rawLen=>{const n=c.bars.filter(b=>b.rawLen===rawLen).length;if(n)a.push(["",rawLen,n]);});a.push(["序号","原料长","切割方案","净长","余料","根数"]);c.groups.forEach((g,i)=>a.push([i+1,g.rawLen,g.plan,g.net,g.rem,g.count]));});return a;}
-function optRun(){try{const raws=optRawRows();if(!raws.length)throw new Error("请至少填写一个原料长度");const parts=optPartRows();if(!parts.length)throw new Error("请至少填写一个零件");const kerf=optNum($("opt_kerf").value);const trim=optNum($("opt_trim").value);const bead=optNum($("opt_beadLen").value);const size=optNum($("opt_sizeLen").value);if(!isFinite(kerf)||kerf<0)throw new Error("锯口数值不正确");if(!isFinite(trim)||trim<0)throw new Error("端头修整数值不正确");if(!isFinite(bead)||bead<=0)throw new Error("压条专用原料数值不正确");if(!isFinite(size)||size<=0)throw new Error("大小头固定长度不正确");const cats=optBuildCategories(parts,size);optOptimize(cats,raws,kerf,trim,bead);optResult={cats,raws,kerf,trim,beadLen:bead,sizeLen:size};optRender();$("opt_csvBtn").disabled=false;const errs=cats.filter(c=>c.error);optShow(errs.length?"err":"ok",errs.length?"优化完成，但有提示："+errs.map(c=>c.name+"："+c.error).join("；"):"优化完成。");}catch(e){optShow("err",e.message);}}
-function optExportCSV(){if(!optResult)return;const rows=optAoa().map(r=>r.map(v=>{const s=v===null||v===undefined?"":String(v);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}).join(","));const blob=new Blob(["\ufeff"+rows.join("\n")],{type:"text/csv;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="下料优化结果.csv";a.click();URL.revokeObjectURL(a.href);}
-function optSave(){const data={raws:optRawRows(),parts:optPartRows(),kerf:$("opt_kerf").value,trim:$("opt_trim").value,beadLen:$("opt_beadLen").value,sizeLen:$("opt_sizeLen").value};localStorage.setItem(OPT_STORE_KEY,JSON.stringify(data));optShow("ok","已保存到当前浏览器。");}
-function optLoad(){const txt=localStorage.getItem(OPT_STORE_KEY);if(!txt){optShow("err","当前浏览器没有已保存的数据。");return;}try{const d=JSON.parse(txt);$("opt_rawBody").innerHTML="";$("opt_partBody").innerHTML="";(d.raws||[]).forEach(optAddRaw);(d.parts||[]).forEach(p=>optAddPart(p.cat,p.len,p.qty));$("opt_kerf").value=d.kerf??3;$("opt_trim").value=d.trim??0;$("opt_beadLen").value=d.beadLen??6000;$("opt_sizeLen").value=d.sizeLen??2700;optShow("ok","已恢复保存的输入。");}catch(e){optShow("err","恢复失败："+e.message);}}
-function drawAll(cols,totalWmm,totalHmm,p,windowAreaSq,hasAnyDoor){const scale=p.scale;const totalW=totalWmm*scale,totalH=totalHmm*scale;const padL=110,padT=40,padR=40,padB=90;const W=totalW+padL+padR,H=totalH+padT+padB;SHAPES=[];const startX=padL,startY=padT;const colMeta=[];let curX=startX;const GLASS_FILL='#dceeff';for(const col of cols){const colW=col.w*scale,colH=col.colHmm*scale;const colY=p.bottomAlign?(startY+totalH-colH):startY;SHAPES.push(`<rect x="${curX}" y="${colY}" width="${colW}" height="${colH}" fill="#e7e7e7"/>`);colMeta.push({x:curX,y:colY,w:colW,h:colH,col,leftPad:p.frameInner*scale,rightPad:p.frameInner*scale});curX+=colW;}const frameW=Math.max(1,p.frameMm*scale),mullionW=Math.max(1,p.mullionMm*scale),sashW=Math.max(1,p.sashMm*scale),doorSashW=Math.max(1,p.doorSashMm*scale);for(let i=0;i<colMeta.length;i++){const cur=colMeta[i];if(i>0){const prev=colMeta[i-1];const same=Math.abs(prev.h-cur.h)<1&&Math.abs(prev.y-cur.y)<1;cur.leftPad=same?mullionW/2:frameW;}if(i<colMeta.length-1){const next=colMeta[i+1];const same=Math.abs(next.h-cur.h)<1&&Math.abs(next.y-cur.y)<1;cur.rightPad=same?mullionW/2:frameW;}else cur.rightPad=frameW;}for(const meta of colMeta){const col=meta.col;let curY=meta.y;const segTokens=parseVBySegment(col.vRaw,col.h.length);for(let j=0;j<col.h.length;j++){const h=col.h[j]*scale;const cells=parseSubCells(col.w,segTokens[j]||[],col.hDirs[j]||'',col.hIsDoor[j]);const blockFids=col.blockFids[j]||[];let splitPoints=[0];let acc=0;for(const c of cells){acc+=c.w;if(acc>0&&acc<meta.w)splitPoints.push(acc*scale);}splitPoints.sort((a,b)=>a-b);const uniq=[splitPoints[0]];for(let k=1;k<splitPoints.length;k++){if(splitPoints[k]-uniq[uniq.length-1]>mullionW)uniq.push(splitPoints[k]);}for(let k=1;k<uniq.length-1;k++){const vX=meta.x+uniq[k];const y1=curY+(j===0?frameW:mullionW/2);const y2=curY+h-(j===col.h.length-1?frameW:mullionW/2);SHAPES.push(line(vX,y1,vX,y2,1.5));}for(let k=0;k<uniq.length-1;k++){const leftPad=k===0?meta.leftPad:mullionW/2;const rightPad=k===uniq.length-2?meta.rightPad:mullionW/2;const pL=meta.x+uniq[k]+leftPad;const pR=meta.x+uniq[k+1]-rightPad;const pT=curY+(j===0?frameW:mullionW/2);const pB=curY+h-(j===col.h.length-1?frameW:mullionW/2);if(pR-pL<10||pB-pT<10)continue;SHAPES.push(`<rect x="${pL}" y="${pT}" width="${pR-pL}" height="${pB-pT}" fill="${GLASS_FILL}" stroke="#000" stroke-width="1"/>`);const cell=cells[k]||{dir:col.hDirs[j]||'',isDoor:col.hIsDoor[j],raw:''};const curDir=cell.dir||'';const curVee=col.hVees[j]||'';const curBars=col.hBars[j]||[];const isDoorSide=curDir==='DL'||curDir==='DR'||!!cell.isDoor;const isSideOpen=curDir==='L'||curDir==='R'||isDoorSide;const isSlide=['PB','PR','PL','MPB','MPR','MPL'].includes(curDir);let inL=pL+2,inR=pR-2,inT=pT+2,inB=pB-2;if(curDir!==''||curVee!==''||curBars.length>0){const pad=Math.min(isDoorSide?doorSashW:sashW,(pR-pL)*0.35,(pB-pT)*0.35)||1.5;const s=Math.max(pad,1.5);SHAPES.push(`<rect x="${pL}" y="${pT}" width="${pR-pL}" height="${pB-pT}" fill="none" stroke="#000" stroke-width="1"/>`);inL=pL+s+1;inR=pR-s-1;inT=pT+s+1;inB=pB-s-1;if(curBars.length){const barThick=Math.max(2,mullionW);const barYs=[];for(const b of curBars){const by=b.fromBottom?(curY+h-b.val*scale):(curY+b.val*scale);if(by>inT+barThick/2&&by<inB-barThick/2)barYs.push(by);}barYs.sort((a,b)=>a-b);const uniqBars=[];for(const y of barYs)if(!uniqBars.length||y-uniqBars[uniqBars.length-1]>barThick)uniqBars.push(y);const segTops=[inT];for(const y of uniqBars){segTops.push(y-barThick/2);segTops.push(y+barThick/2);}segTops.push(inB);for(let s2=0;s2<segTops.length;s2+=2){const gT=segTops[s2],gB=segTops[s2+1];if(gB-gT>=5)SHAPES.push(`<rect x="${inL}" y="${gT}" width="${inR-inL}" height="${gB-gT}" fill="${GLASS_FILL}" stroke="#000" stroke-width="1"/>`);}for(const y of uniqBars)SHAPES.push(`<rect x="${inL}" y="${y-barThick/2}" width="${inR-inL}" height="${barThick}" fill="#e7e7e7" stroke="#000" stroke-width="1"/>`);}else SHAPES.push(`<rect x="${inL}" y="${inT}" width="${inR-inL}" height="${inB-inT}" fill="${GLASS_FILL}" stroke="#000" stroke-width="1"/>`);}const fid=blockFids[k]||0;if(!p.hideNum)SHAPES.push(text(pR-18,pT+12,'F'+fid,10,true));if(isSideOpen){const hasLeft=curDir==='DL'||curDir==='L';const midY=pT+(pB-pT)/2;let l1,l2,hX,hY;if(hasLeft){l1=[inR,inT,inL,midY];l2=[inL,midY,inR,inB];hX=inR-4;hY=midY;}else{l1=[inL,inT,inR,midY];l2=[inR,midY,inL,inB];hX=inL+4;hY=midY;}SHAPES.push(`<line x1="${l1[0]}" y1="${l1[1]}" x2="${l1[2]}" y2="${l1[3]}" stroke="#000" stroke-width="1.5" stroke-dasharray="6,4"/>`);SHAPES.push(`<line x1="${l2[0]}" y1="${l2[1]}" x2="${l2[2]}" y2="${l2[3]}" stroke="#000" stroke-width="1.5" stroke-dasharray="6,4"/>`);SHAPES.push(`<line x1="${hX}" y1="${hY-8}" x2="${hX}" y2="${hY+8}" stroke="#000" stroke-width="2.2"/>`);SHAPES.push(`<line x1="${hX+(hasLeft?5:-5)}" y1="${hY}" x2="${hX}" y2="${hY}" stroke="#000" stroke-width="2.2"/>`);}else if(isSlide){let dir=curDir;if(dir==='MPB')dir='PB';if(dir==='MPR')dir='PR';if(dir==='MPL')dir='PL';drawSlideArrow((pL+pR)/2,(pT+pB)/2,dir,pR-pL,pB-pT);}if(curVee.includes('U'))drawVee(inL,inT,inR,inB,'U');if(curVee.includes('D'))drawVee(inL,inT,inR,inB,'D');}curY+=h;}}const topY=colMeta[0].y;const sameTop=colMeta.every(m=>Math.abs(m.y-topY)<=1);if(sameTop)SHAPES.push(line(startX,topY,startX+totalW,topY,2.5));else for(const m of colMeta)SHAPES.push(line(m.x,m.y,m.x+m.w,m.y,2.5));const botY=colMeta[0].y+colMeta[0].h;const sameBot=colMeta.every(m=>Math.abs((m.y+m.h)-botY)<=1);if(sameBot)SHAPES.push(line(startX,botY,startX+totalW,botY,2.5));else for(const m of colMeta)SHAPES.push(line(m.x,m.y+m.h,m.x+m.w,m.y+m.h,2.5));SHAPES.push(line(colMeta[0].x,colMeta[0].y,colMeta[0].x,colMeta[0].y+colMeta[0].h,2.5));const lastM=colMeta[colMeta.length-1];SHAPES.push(line(lastM.x+lastM.w,lastM.y,lastM.x+lastM.w,lastM.y+lastM.h,2.5));for(let i=0;i<colMeta.length-1;i++){const a=colMeta[i],b=colMeta[i+1];const sameH=Math.abs(a.h-b.h)<1&&Math.abs(a.y-b.y)<1;if(!sameH){const topBound=Math.min(a.y,b.y);const botBound=Math.max(a.y+a.h,b.y+b.h);SHAPES.push(line(a.x+a.w,topBound,a.x+a.w,botBound,2.5));}}const dimX1=startX-35,dimX2=startX-70;SHAPES.push(line(dimX1,startY,dimX1,startY+totalH,1));let curY2=colMeta[0].y;for(let j=0;j<cols[0].h.length;j++){const hPx=cols[0].h[j]*scale;SHAPES.push(line(dimX1-4,curY2,dimX1+4,curY2,1));SHAPES.push(text(dimX1-14,curY2+hPx/2,cols[0].h[j],10));curY2+=hPx;}SHAPES.push(line(dimX1-4,curY2,dimX1+4,curY2,1));SHAPES.push(line(dimX2,startY,dimX2,startY+totalH,1));SHAPES.push(line(dimX2-4,startY,dimX2+4,startY,1));SHAPES.push(line(dimX2-4,startY+totalH,dimX2+4,startY+totalH,1));SHAPES.push(text(dimX2-14,startY+totalH/2,totalHmm,11,true));const dimY1=startY+totalH+30,dimY2=startY+totalH+55;SHAPES.push(line(startX,dimY1,startX+totalW,dimY1,1));let curX2=startX;for(const col of cols){const wPx=col.w*scale;SHAPES.push(line(curX2,dimY1-4,curX2,dimY1+4,1));SHAPES.push(text(curX2+wPx/2,dimY1-12,col.w,10));curX2+=wPx;}SHAPES.push(line(curX2,dimY1-4,curX2,dimY1+4,1));SHAPES.push(line(startX,dimY2,startX+totalW,dimY2,1));SHAPES.push(line(startX,dimY2-4,startX,dimY2+4,1));SHAPES.push(line(startX+totalW,dimY2-4,startX+totalW,dimY2+4,1));SHAPES.push(text(startX+totalW/2,dimY2+14,totalWmm,11,true));const areaLabel=(hasAnyDoor?'整窗/门平方：':'整窗平方：')+windowAreaSq.toFixed(3)+'㎡';const labelW=Math.max(120,areaLabel.length*7+16);const labelX=W-labelW-10,labelY=8;SHAPES.push(`<rect x="${labelX}" y="${labelY}" width="${labelW}" height="22" rx="4" fill="#fff" stroke="#2563eb" stroke-width="1"/>`);SHAPES.push(`<text x="${labelX+labelW/2}" y="${labelY+15}" font-size="12" font-family="Arial, sans-serif" font-weight="bold" text-anchor="middle" fill="#2563eb">${areaLabel}</text>`);const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="100%" height="100%" fill="#fff"/>${SHAPES.join('\n')}</svg>`;document.getElementById('svgBox').innerHTML=svg;}
-function line(x1,y1,x2,y2,w=1){return`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#000" stroke-width="${w}"/>`;}
-function text(x,y,str,size=11,bold=false){return`<text x="${x}" y="${y}" font-size="${size}" font-family="Arial, sans-serif" text-anchor="middle" dominant-baseline="middle" fill="#000" ${bold?'font-weight="bold"':''}>${str}</text>`;}
-function drawSlideArrow(cx,cy,dir,boxW,boxH){let len=Math.min(boxW*0.42,boxH*0.25,26);if(len<15)len=15;const head=Math.max(4.5,len*0.28),thick=2.0;if(dir==='PB'){drawOneArrow(cx-len*0.26,cy,len*0.45,head,thick,1);drawOneArrow(cx+len*0.26,cy,len*0.45,head,thick,-1);}else if(dir==='PR')drawOneArrow(cx,cy,len,head,thick,1);else if(dir==='PL')drawOneArrow(cx,cy,len,head,thick,-1);}
-function drawOneArrow(cx,cy,len,head,thick,dir){const x1=cx-len/2,x2=cx+len/2;SHAPES.push(`<rect x="${x1}" y="${cy-thick/2}" width="${len}" height="${thick}" fill="#000"/>`);if(dir>0){SHAPES.push(line(x2,cy,x2-head,cy-head*0.75,thick));SHAPES.push(line(x2,cy,x2-head,cy+head*0.75,thick));}else{SHAPES.push(line(x1,cy,x1+head,cy-head*0.75,thick));SHAPES.push(line(x1,cy,x1+head,cy+head*0.75,thick));}}
-function drawVee(inL,inT,inR,inB,mode){const midX=(inL+inR)/2;if(mode==='U'){SHAPES.push(line(inL,inB,midX,inT,1.5));SHAPES.push(line(inR,inB,midX,inT,1.5));}else{SHAPES.push(line(inL,inT,midX,inB,1.5));SHAPES.push(line(inR,inT,midX,inB,1.5));}}
-renderColInputs();optAddRaw(6000);optAddRaw(6400);optAddPart("框","",1);
-</script></body></html>
+function parseSubCells(colW,segToks,fDir,fDoor){const toks=(segToks||[]).filter(t=>t&&t!=='0');if(!toks.length)return[{w:colW,dir:fDir||'',isDoor:!!fDoor,raw:''}];const pts=toks.map(tk=>({pos:parseNum(tk),tk})).filter(x=>x.pos>0&&x.pos<colW).sort((a,b)=>a.pos-b.pos);if(!pts.length)return[{w:colW,dir:fDir||'',isDoor:!!fDoor,raw:''}];const cells=[];let prev=0;for(let i=0;i<pts.length;i++){const cur=pts[i];const next=(i<pts.length-1)?pts[i+1].pos:colW;cells.push({w:next-prev,dir:getDir(cur.tk)||fDir||'',isDoor:isDoorSpec(cur.tk)||!!fDoor,raw:cur.tk});prev=next;}return cells;}
+function assignFids(cols){let fid=1;for(const col of cols){const segTokens=parseVBySegment(col.vRaw,col.h.length);for(let j=0;j<col.h.length;j++){const cells=parseSubCells(col.w,segTokens[j]||[],col.hDirs[j]||'',col.hIsDoor[j]);const sp=[0];let acc=0;for(const c of cells){acc+=c.w;if(acc>0&&acc<col.w)sp.push(acc);}col.blockFids=col.blockFids||[];col.blockFids[j]=[];for(let k=0;k<cells.length;k++)col.blockFids[j].push(fid++);}}}
+function run(){
+  if(!colsData.length){alert('请先在「尺寸」页添加列');return;}
+  const p=P();SHAPES=[];const cols=[];let totalWmm=0,maxColHmm=0;
+  for(const cd of colsData){
+    const wVal=parseNum(cd.w);if(!wVal||wVal<=0)continue;
+    const segs=parseHSegments(cd.h);
+    const hArr=segs.map(s=>s.h),hDirs=segs.map(s=>s.dir||''),hVees=segs.map(s=>s.vee||''),hBars=segs.map(s=>s.bars||[]),hIsDoor=segs.map(s=>!!s.isDoor);
+    const vRaw=String(cd.v||'').trim();
+    const colHmm=hArr.reduce((a,b)=>a+b,0);if(colHmm>maxColHmm)maxColHmm=colHmm;
+    cols.push({w:wVal,h:hArr,vRaw,hDirs,hVees,hBars,hIsDoor,colHmm,hasSash:false,hasDoor:false,hasLocalSplit:false,doorBlockIdx:-1,doorLeafCount:0,blockFids:[]});
+    totalWmm+=wVal;
+  }
+  if(!cols.length||maxColHmm<=0){alert('请至少填一列有效的宽和高');return;}
+  const totalHmm=maxColHmm,singleCol=(cols.length===1);
+  for(const col of cols){
+    const segTokens=parseVBySegment(col.vRaw,col.h.length);
+    for(let j=0;j<col.h.length;j++){
+      const toks=(segTokens[j]||[]).filter(t=>t!=='0');
+      if(toks.length>1)col.hasLocalSplit=true;
+      let dc=0;for(const tk of toks){if(isDoorSpec(tk)||['DL','DR','MPB','MPR','MPL'].includes(getDir(tk)))dc++;}
+      if(col.hIsDoor[j])dc++;
+      if(dc>0){col.hasDoor=true;col.doorBlockIdx=j;col.doorLeafCount=Math.max(1,dc);}
+    }
+  }
+  assignFids(cols);
+  let hasAnySash=false,sashBlockH=0,sumSashNet=0,winTotalWmm=0,winColsCount=0,fixedColsCount=0;
+  for(const col of cols){
+    if(col.hasDoor||col.hasLocalSplit)continue;
+    winTotalWmm+=col.w;winColsCount++;
+    const has=col.hDirs.some((d,i)=>d!==''||col.hVees[i]!=='');
+    col.hasSash=has;
+    if(has){hasAnySash=true;sumSashNet+=(col.w-(singleCol?2*p.frameInner:p.sashWDeduct));for(let k=0;k<col.h.length;k++){if(col.hDirs[k]&&col.h[k]>sashBlockH)sashBlockH=col.h[k];}}else fixedColsCount++;
+  }
+  const winM=Math.max(0,winColsCount-1);let fixedNetW=0;
+  if(sumSashNet>0&&fixedColsCount>0)fixedNetW=(winTotalWmm-2*p.frameInner-sumSashNet-winM*p.mullionInner)/fixedColsCount;
+  const materials=[],glasses=[];let matSeq=0;
+  const addMat=(cat,len,qty,fid)=>{if(len<=0||qty<=0)return;len=Math.round(len*10)/10;const ex=materials.find(m=>m.cat===cat&&Math.abs(m.len-len)<0.01);if(ex){ex.qty+=qty;if(fid){ex.fids.push(fid);ex.fid=Math.min(ex.fid,fid);}}else materials.push({cat,len,qty,seq:matSeq++,fid:fid||0,fids:fid?[fid]:[]});};
+  const addGlass=(w,h,qty,fid)=>{if(w<=0||h<=0||qty<=0)return;w=Math.round(w);h=Math.round(h);const ex=glasses.find(g=>g.w===w&&g.h===h);if(ex){ex.qty+=qty;if(fid){ex.fids.push(fid);ex.fid=Math.min(ex.fid,fid);}}else glasses.push({w,h,qty,seq:matSeq++,fid:fid||0,fids:fid?[fid]:[]});};
+  let gi=0;while(gi<cols.length){const cur=cols[gi];const isDoor=cur.hasDoor;let grpW=cur.w;const grpH=cur.colHmm;let j=gi+1;while(j<cols.length&&cols[j].hasDoor===isDoor&&Math.abs(cols[j].colHmm-grpH)<1){grpW+=cols[j].w;j++;}if(isDoor){addMat('框',grpW,1);addMat('框(大小头)',grpH,2);}else{addMat('框',grpW,2);addMat('框',grpH,2);}gi=j;}
+  for(let i=0;i<cols.length-1;i++){if(cols[i].hasDoor===cols[i+1].hasDoor&&Math.abs(cols[i].colHmm-cols[i+1].colHmm)<1)addMat('中挺',cols[i].colHmm-2*p.frameInner+p.midAdd,1);}
+  for(const col of cols){
+    const segTokens=parseVBySegment(col.vRaw,col.h.length);
+    for(let j=0;j<col.h.length;j++){
+      const cells=parseSubCells(col.w,segTokens[j]||[],col.hDirs[j]||'',col.hIsDoor[j]);
+      const fids=col.blockFids[j]||[],hSeg=col.h[j];
+      if(cells.length>1){
+        addMat('中挺',hSeg-2*p.frameInner+p.midAdd,cells.length-1);
+        for(let k=0;k<cells.length;k++){
+          const cell=cells[k],fid=fids[k]||0,cellW=cell.w-2*p.frameInner;
+          const isD=cell.isDoor||['DL','DR','MPB','MPR','MPL'].includes(cell.dir);
+          const isS=!isD&&(cell.dir!==''||hasSym(cell.raw));
+          if(isD){const sw=cellW+p.sashAdd,sh=hSeg-p.halfMullion-p.threshold+p.sashAdd;addMat('门扇',sw,2,fid);addMat('门扇',sh,2,fid);const bw=sw-2*p.doorDeduct,bh=sh-2*p.doorDeduct-2*p.beadW;addMat('压条',bw,2,fid);addMat('压条',bh,2,fid);addGlass(bw-p.k1,bh+44-p.l1,1,fid);addMat('门槛',cellW+p.midAdd,1,fid);}
+          else if(isS){const sw=cellW+p.sashAdd,sh=hSeg-2*p.frameInner+p.sashAdd;addMat('扇',sw,2,fid);addMat('扇',sh,2,fid);const bw=sw-2*p.sashProfile,bh=sh-2*p.sashProfile-2*p.beadW;addMat('压条',bw,2,fid);addMat('压条',bh,2,fid);addGlass(bw-p.k1,bh+44-p.l1,1,fid);}
+          else{const fw=cellW,fh=hSeg-2*p.frameInner-2*p.beadW;addMat('压条',fw,2,fid);addMat('压条',fh,2,fid);addGlass(fw-p.k1,fh+44-p.l1,1,fid);}
+        }
+        continue;
+      }
+      if(col.hasDoor){
+        const doorH=col.h[col.doorBlockIdx]||col.colHmm,sashH=doorH-p.halfMullion-p.threshold+p.sashAdd,doorNetW=col.w-2*p.frameInner,fid=fids[0]||0;
+        if(col.doorLeafCount>=2){const sashW=Math.round((doorNetW+4)/2);addMat('门扇',sashW,4,fid);addMat('门扇',sashH,4,fid);const bw=sashW-2*p.doorDeduct,bh=sashH-2*p.doorDeduct-2*p.beadW;addMat('压条',bw,4,fid);addMat('压条',bh,4,fid);addGlass(bw-p.k1,bh+44-p.l1,2,fid);addMat('假中挺',sashH,1,fid);}
+        else{const sashW=doorNetW+p.sashAdd;addMat('门扇',sashW,2,fid);addMat('门扇',sashH,2,fid);const bw=sashW-2*p.doorDeduct,bh=sashH-2*p.doorDeduct-2*p.beadW;addMat('压条',bw,2,fid);addMat('压条',bh,2,fid);addGlass(bw-p.k1,bh+44-p.l1,1,fid);}
+        addMat('门槛',col.w-2*p.frameInner+p.midAdd,1);continue;
+      }
+      const wDeduct=singleCol?2*p.frameInner:p.sashWDeduct,singleBlock=(col.h.length===1),fid=fids[0]||0;
+      const isS=(col.hDirs[j])||(col.hVees[j]);
+      if(isS){const sw=col.w-wDeduct+p.sashAdd,hDeduct=singleBlock?2*p.frameInner:p.sashHDeduct,sh=col.h[j]-hDeduct+p.sashAdd;addMat('扇',sh,2,fid);addMat('扇',sw,2,fid);const bw=sw-2*p.sashProfile,bh=sh-2*p.sashProfile-2*p.beadW;addMat('压条',bw,2,fid);addMat('压条',bh,2,fid);addGlass(bw-p.k1,bh+44-p.l1,1,fid);}
+      else{const fw=col.hasSash?col.w-wDeduct:(sumSashNet>0&&fixedColsCount>0?fixedNetW:col.w-2*p.frameInner);const fh=(j===0&&hasAnySash&&sashBlockH>0)?col.colHmm-2*p.frameInner-(sashBlockH-(singleBlock?2*p.frameInner:p.sashHDeduct))-p.mullionInner-2*p.beadW:col.h[j]-2*p.frameInner-2*p.beadW;addMat('压条',fw,2,fid);addMat('压条',fh,2,fid);addGlass(fw-p.k1,fh+44-p.l1,1,fid);}
+    }
+  }
+  const order={'框':1,'框(大小头)':2,'门槛':3,'中挺':4,'假中挺':5,'扇':6,'门扇':7,'压条':8};
+  materials.sort((a,b)=>((order[a.cat]||99)-(order[b.cat]||99))||((a.fid||0)-(b.fid||0))||(b.len-a.len));
+  glasses.sort((a,b)=>((a.fid||0)-(b.fid||0)));
+  LAST_MAT=materials;LAST_GLASS=glasses;
+  renderMatTable(materials);renderGlassTable(glasses);drawAll(cols,totalWmm,totalHmm,p);switchTabByName('draw');
+}
+function fidLabel(fids){if(!fids||!fids.length)return'';return [...new Set(fids)].sort((a,b)=>a-b).map(f=>'F'+f).join(',');}
+function renderMatTable(materials){if(!materials.length){document.getElementById('matBox').innerHTML='<div class="empty" style="padding:20px">无数据</div>';return;}let html='<table><tr><th>编号</th><th>类别</th><th>长度(mm)</th><th>数量</th></tr>';for(const m of materials)html+=`<tr><td class="fid-cell">${['压条','扇','门扇'].includes(m.cat)?fidLabel(m.fids):''}</td><td>${m.cat}</td><td>${m.len}</td><td>${m.qty}</td></tr>`;html+='</table>';document.getElementById('matBox').innerHTML=html;}
+function renderGlassTable(glasses){if(!glasses.length){document.getElementById('glassBox').innerHTML='<div class="empty" style="padding:20px">无数据</div>';document.getElementById('totalSq').textContent='';return;}let html='<table><tr><th>编号</th><th>宽</th><th>高</th><th>数量</th><th>平方</th></tr>',total=0;for(const g of glasses){const sq=+(g.w*g.h/1e6).toFixed(3);total+=g.w*g.h*g.qty/1e6;html+=`<tr><td class="fid-cell">${fidLabel(g.fids)}</td><td>${g.w}</td><td>${g.h}</td><td>${g.qty}</td><td>${sq.toFixed(3)}</td></tr>`;}html+='</table>';document.getElementById('glassBox').innerHTML=html;document.getElementById('totalSq').textContent='总平方：'+total.toFixed(3)+' ㎡';}
+function copyMat(){let txt='编号\t类别\t长度(mm)\t数量\n';for(const m of LAST_MAT)txt+=`${['压条','扇','门扇'].includes(m.cat)?fidLabel(m.fids):''}\t${m.cat}\t${m.len}\t${m.qty}\n`;navigator.clipboard&&navigator.clipboard.writeText(txt).then(()=>alert('已复制')).catch(()=>alert('复制失败'));}
+function copyGlass(){let txt='编号\t宽\t高\t数量\t平方\n';for(const g of LAST_GLASS)txt+=`${fidLabel(g.fids)}\t${g.w}\t${g.h}\t${g.qty}\t${(g.w*g.h/1e6).toFixed(3)}\n`;navigator.clipboard&&navigator.clipboard.writeText(txt).then(()=>alert('已复制')).catch(()=>alert('复制失败'));}
+function drawAll(cols,totalWmm,totalHmm,p){
+  const scale=p.scale,totalW=totalWmm*scale,totalH=totalHmm*scale,padL=110,padT=40,padR=40,padB=90,W=totalW+padL+padR,H=totalH+padT+padB,startX=padL,startY=padT;
+  const G='#dceeff';let arr=[];
+  const line=(x1,y1,x2,y2,w=1)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#000" stroke-width="${w}"/>`;
+  const text=(x,y,s,sz=11,b=0)=>`<text x="${x}" y="${y}" font-size="${sz}" font-family="Arial" text-anchor="middle" dominant-baseline="middle" fill="#000" ${b?'font-weight="bold"':''}>${s}</text>`;
+  const cm=[];let curX=startX;
+  for(const col of cols){
+    const cw=col.w*scale,ch=col.colHmm*scale,cy=p.bottomAlign?(startY+totalH-ch):startY;
+    arr.push(`<rect x="${curX}" y="${cy}" width="${cw}" height="${ch}" fill="#e7e7e7"/>`);
+    cm.push({x:curX,y:cy,w:cw,h:ch,col,lp:p.frameInner*scale,rp:p.frameInner*scale});
+    curX+=cw;
+  }
+  const fw=Math.max(1,p.frameMm*scale),mw=Math.max(1,p.mullionMm*scale),sw=Math.max(1,p.sashMm*scale),dw=Math.max(1,p.doorSashMm*scale);
+  for(let i=0;i<cm.length;i++){
+    const cur=cm[i];
+    if(i>0){const prev=cm[i-1];cur.lp=(Math.abs(prev.h-cur.h)<1&&Math.abs(prev.y-cur.y)<1)?mw/2:fw;}
+    if(i<cm.length-1){const next=cm[i+1];cur.rp=(Math.abs(next.h-cur.h)<1&&Math.abs(next.y-cur.y)<1)?mw/2:fw;}
+  }
+  for(const m of cm){
+    const col=m.col;let cy=m.y;const segT=parseVBySegment(col.vRaw,col.h.length);
+    for(let j=0;j<col.h.length;j++){
+      const h=col.h[j]*scale,cells=parseSubCells(col.w,segT[j]||[],col.hDirs[j]||'',col.hIsDoor[j]),fids=col.blockFids[j]||[];
+      let pts=[0],acc=0;for(const c of cells){acc+=c.w;if(acc>0&&acc<m.w)pts.push(acc*scale);}
+      for(let k=1;k<pts.length-1;k++)arr.push(line(m.x+pts[k],cy+(j===0?fw:mw/2),m.x+pts[k],cy+h-(j===col.h.length-1?fw:mw/2),1.5));
+      for(let k=0;k<pts.length-1;k++){
+        const pL=m.x+pts[k]+(k===0?m.lp:mw/2),pR=m.x+pts[k+1]-(k===pts.length-2?m.rp:mw/2);
+        const pT=cy+(j===0?fw:mw/2),pB=cy+h-(j===col.h.length-1?fw:mw/2);
+        if(pR-pL<10||pB-pT<10)continue;
+        arr.push(`<rect x="${pL}" y="${pT}" width="${pR-pL}" height="${pB-pT}" fill="${G}" stroke="#000" stroke-width="1"/>`);
+        const cell=cells[k]||{dir:'',isDoor:false},dir=cell.dir||'',isD=dir==='DL'||dir==='DR'||cell.isDoor;
+        let iL=pL+2,iR=pR-2,iT=pT+2,iB=pB-2;
+        if(dir!==''||cell.isDoor){
+          const pad=Math.max(1.5,Math.min(isD?dw:sw,(pR-pL)*0.35,(pB-pT)*0.35));
+          arr.push(`<rect x="${pL}" y="${pT}" width="${pR-pL}" height="${pB-pT}" fill="none" stroke="#000" stroke-width="1"/>`);
+          iL=pL+pad+1;iR=pR-pad-1;iT=pT+pad+1;iB=pB-pad-1;
+          arr.push(`<rect x="${iL}" y="${iT}" width="${iR-iL}" height="${iB-iT}" fill="${G}" stroke="#000" stroke-width="1"/>`);
+        }
+        const fid=fids[k]||0;if(!p.hideNum)arr.push(text(pR-18,pT+12,'F'+fid,10,1));
+        if(dir==='DL'||dir==='L'||dir==='DR'||dir==='R'){
+          const left=dir==='DL'||dir==='L',midY=(pT+pB)/2;
+          const x1=left?iR:iL,x2=left?iL:iR;
+          arr.push(`<line x1="${x1}" y1="${iT}" x2="${x2}" y2="${midY}" stroke="#000" stroke-width="1.5" stroke-dasharray="6,4"/>`);
+          arr.push(`<line x1="${x2}" y1="${midY}" x2="${x1}" y2="${iB}" stroke="#000" stroke-width="1.5" stroke-dasharray="6,4"/>`);
+          const hx=left?iR-4:iL+4;
+          arr.push(`<line x1="${hx}" y1="${midY-8}" x2="${hx}" y2="${midY+8}" stroke="#000" stroke-width="2.2"/>`);
+        }
+      }
+      cy+=h;
+    }
+  }
+  const topY=cm[0].y,botY=cm[0].y+cm[0].h;
+  arr.push(line(startX,topY,startX+totalW,topY,2.5));
+  arr.push(line(startX,botY,startX+totalW,botY,2.5));
+  arr.push(line(startX,topY,startX,botY,2.5));
+  arr.push(line(startX+totalW,topY,startX+totalW,botY,2.5));
+  const area=((totalWmm*totalHmm)/1e6).toFixed(3)+'㎡';
+  arr.push(`<rect x="${W-140}" y="8" width="130" height="22" rx="4" fill="#fff" stroke="#2563eb"/>`);
+  arr.push(`<text x="${W-75}" y="20" font-size="12" font-family="Arial" font-weight="bold" text-anchor="middle" fill="#2563eb">整窗平方：${area}</text>`);
+  document.getElementById('svgBox').innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="100%" height="100%" fill="#fff"/>${arr.join('')}</svg>`;
+}
+/* 套裁简化合并版 */
+let optResult=null;
+function optNum(v){return parseFloat(String(v).replace(/[^0-9.]/g,''))||0;}
+function optAddRaw(v){const tr=document.createElement('tr');tr.innerHTML=`<td class="idx"></td><td><input class="rawLen" value="${v||''}"></td><td class="del-cell"><button onclick="this.closest('tr').remove()">删</button></td>`;document.getElementById('opt_rawBody').appendChild(tr);}
+function optAddPart(cat,len,qty){const tr=document.createElement('tr');tr.innerHTML=`<td class="idx"></td><td><input class="cat" value="${cat||''}"></td><td><input class="len" value="${len||''}"></td><td><input class="qty" value="${qty||1}"></td><td class="del-cell"><button onclick="this.closest('tr').remove()">删</button></td>`;document.getElementById('opt_partBody').appendChild(tr);}
+function optSample(){document.getElementById('opt_rawBody').innerHTML='';document.getElementById('opt_partBody').innerHTML='';optAddRaw(6000);optAddRaw(6400);optAddPart('框',1000,6);optAddPart('大小头',2700,2);}
+function optClear(){document.getElementById('opt_rawBody').innerHTML='';document.getElementById('opt_partBody').innerHTML='';}
+function optImportFromMat(){if(!LAST_MAT.length)return alert('先生成图纸');document.getElementById('opt_partBody').innerHTML='';for(const m of LAST_MAT)optAddPart(m.cat,m.len,m.qty);}
+function sendToOpt(){optImportFromMat();switchTabByName('opt');optRun();}
+function optRun(){
+  const kerf=optNum(document.getElementById('opt_kerf').value),trim=optNum(document.getElementById('opt_trim').value);
+  const raws=[...document.querySelectorAll('#opt_rawBody .rawLen')].map(i=>optNum(i.value)).filter(x=>x>0);
+  const parts=[];document.querySelectorAll('#opt_partBody tr').forEach(tr=>{const cat=tr.querySelector('.cat').value.trim()||'其他',len=optNum(tr.querySelector('.len').value),qty=Math.max(1,optNum(tr.querySelector('.qty').value));if(len>0)parts.push({cat,len,qty});});
+  if(!raws.length||!parts.length)return alert('请填原料和零件');
+  const groups={};for(const p of parts){const g=p.cat.includes('大小头')||p.cat==='框'?'框':p.cat;(groups[g]=groups[g]||[]).push({...p});}
+  let totalBars=0,totalNet=0,totalRaw=0,html='';
+  for(const g in groups){
+    const list=groups[g].sort((a,b)=>b.len-a.len),usable=raws.slice().sort((a,b)=>b-a);
+    let bars=[],remain=list.map(x=>({...x}));
+    while(remain.some(x=>x.qty>0)){
+      const raw=usable[0],cap=raw-trim;let net=0,items=[],guard=0;
+      for(const p of remain){while(p.qty>0&&net+p.len+kerf<=cap&&guard++<100){p.qty--;net+=p.len+kerf;items.push(p.len);}}
+      if(!items.length)break;
+      bars.push({raw,items,rem:raw-net});totalBars++;totalNet+=net;totalRaw+=raw;
+    }
+    html+=`<div class="opt-card"><h3>【${g}】根数：${bars.length}</h3>`+bars.map((b,i)=>`<div>${i+1}. ${b.raw} → ${b.items.join(' + ')} (余${b.rem})</div>`).join('')+`</div>`;
+  }
+  document.getElementById('opt_resultWrap').style.display='block';
+  document.getElementById('opt_summary').innerHTML=`<div class="metric"><span>总根数</span><b>${totalBars}</b></div><div class="metric"><span>利用率</span><b>${(totalNet/totalRaw*100).toFixed(1)}%</b></div>`;
+  document.getElementById('opt_categories').innerHTML=html;
+}
+function optSave(){}function optLoad(){}function optExportCSV(){}
+renderColInputs();optAddRaw(6000);optAddRaw(6400);optAddPart('框','',1);
+</script>
+</body>
+</html>

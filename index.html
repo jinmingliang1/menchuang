@@ -308,15 +308,11 @@ function parseVBySegment(vStr,hCount){
   return out;
 }
 
-// 解析某一子段内的切分方案
-// toks 如 ["800<m","800>m"] 或 ["800<m","800>"] 或 ["800<m","800"]
-// 每个 token 表示在该位置加竖挺，并且该位置右侧（或左侧第一格）对应的开启/门标记
 function parseSubCells(colW,segToks,fallbackDir,fallbackIsDoor){
   const toks=(segToks||[]).filter(t=>t&&t!=='0');
   if(!toks.length){
     return [{w:colW,dir:fallbackDir||'',isDoor:!!fallbackIsDoor,raw:''}];
   }
-  // 按位置排序；第一个格从0到第一个位置，后面每格从前一位置到下一位置
   const pts=toks.map(tk=>({pos:parseNum(tk),tk})).filter(x=>x.pos>0&&x.pos<colW).sort((a,b)=>a.pos-b.pos);
   if(!pts.length) return [{w:colW,dir:fallbackDir||'',isDoor:!!fallbackIsDoor,raw:''}];
   const cells=[];
@@ -327,9 +323,6 @@ function parseSubCells(colW,segToks,fallbackDir,fallbackIsDoor){
     cells.push({w:nextPos-prev,dir:getDir(cur.tk)||fallbackDir||'',isDoor:isDoorSpec(cur.tk)||!!fallbackIsDoor,raw:cur.tk,pos:cur.pos});
     prev=nextPos;
   }
-  // 第一个切点前的格：如果有显式 token 对应左边，一般第一个 token 的 dir 归属该 token 所在位置右侧格；
-  // 但按你的写法 800<m 800>m，左格是 <，右格是 >；所以把第一个 token 的 dir 给左格，第二个给右格。
-  // 调整：pts 的 dir 分别赋给左、右格
   if(cells.length>=2){
     cells[0].dir=getDir(pts[0].tk)||fallbackDir||'';
     cells[0].isDoor=isDoorSpec(pts[0].tk)||!!fallbackIsDoor;
@@ -461,12 +454,11 @@ for(const col of cols){
     const fids=col.blockFids[j]||[];
     const hSeg=col.h[j];
     if(cells.length>1){
-      // 该段内有竖挺，各子格独立算：门、窗、固定
       addMat('中挺',hSeg-2*p.frameInner+p.midAdd,cells.length-1);
       for(let k=0;k<cells.length;k++){
         const cell=cells[k];
         const fid=fids[k]||0;
-        const cellW=cell.w-2*p.frameInner; // 简化：子格净宽
+        const cellW=cell.w-2*p.frameInner;
         const isDoor=cell.isDoor||['DL','DR','MPB','MPR','MPL'].includes(cell.dir);
         const isSash=!isDoor&&(cell.dir!==''||hasSym(cell.raw));
         if(isDoor){
@@ -493,7 +485,6 @@ for(const col of cols){
       }
       continue;
     }
-    // 单格
     if(col.hasDoor){
       const doorH=(col.doorBlockIdx>=0&&col.doorBlockIdx<col.h.length)?col.h[col.doorBlockIdx]:col.colHmm;
       const sashH=doorH-p.halfMullion-p.threshold+p.sashAdd;
@@ -849,52 +840,182 @@ function optLoad(){
   }catch(e){optShow("err","恢复失败："+e.message);}
 }
 
-/* ================== 画图函数 ================== */
+/* ================== 画图函数（容错版） ================== */
 function drawAll(cols,totalWmm,totalHmm,p,windowAreaSq,hasAnyDoor){
-const scale=p.scale;const totalW=totalWmm*scale,totalH=totalHmm*scale;const padL=110,padT=40,padR=40,padB=90;const W=totalW+padL+padR,H=totalH+padT+padB;SHAPES=[];const startX=padL,startY=padT;const colMeta=[];let curX=startX;
-const GLASS_FILL='#dceeff';
-for(const col of cols){const colW=col.w*scale,colH=col.colHmm*scale;const colY=p.bottomAlign?(startY+totalH-colH):startY;SHAPES.push(`<rect x="${curX}" y="${colY}" width="${colW}" height="${colH}" fill="#e7e7e7"/>`);colMeta.push({x:curX,y:colY,w:colW,h:colH,col,leftPad:p.frameInner*scale,rightPad:p.frameInner*scale});curX+=colW;}
-const frameW=Math.max(1,p.frameMm*scale),mullionW=Math.max(1,p.mullionMm*scale),sashW=Math.max(1,p.sashMm*scale),doorSashW=Math.max(1,p.doorSashMm*scale);
-for(let i=0;i<colMeta.length;i++){const cur=colMeta[i];if(i>0){const prev=colMeta[i-1];const same=Math.abs(prev.h-cur.h)<1&&Math.abs(prev.y-cur.y)<1;cur.leftPad=same?mullionW/2:frameW;}if(i<colMeta.length-1){const next=colMeta[i+1];const same=Math.abs(next.h-cur.h)<1&&Math.abs(next.y-cur.y)<1;cur.rightPad=same?mullionW/2:frameW;}else cur.rightPad=frameW;}
-for(const meta of colMeta){const col=meta.col;let curY=meta.y;
-const segTokens=parseVBySegment(col.vRaw,col.h.length);
-for(let j=0;j<col.h.length;j++){
-const h=col.h[j]*scale;const specs=col.blockSpecs[j]||[];const blockFids=col.blockFids[j]||[];
-const cells=parseSubCells(col.w,segTokens[j]||[],col.hDirs[j]||'',col.hIsDoor[j]);
-let splitPoints=[0];let acc=0;for(const c of cells){acc+=c.w;if(acc>0&&acc<meta.w)splitPoints.push(acc*scale);}
-splitPoints.sort((a,b)=>a-b);const uniq=[splitPoints[0]];for(let k=1;k<splitPoints.length;k++){if(splitPoints[k]-uniq[uniq.length-1]>mullionW)uniq.push(splitPoints[k]);}
-for(let k=1;k<uniq.length-1;k++){const vX=meta.x+uniq[k];const y1=curY+(j===0?frameW:mullionW/2);const y2=curY+h-(j===col.h.length-1?frameW:mullionW/2);SHAPES.push(line(vX,y1,vX,y2,1.5));}
-for(let k=0;k<uniq.length-1;k++){const leftPad=k===0?meta.leftPad:mullionW/2;const rightPad=k===uniq.length-2?meta.rightPad:mullionW/2;const pL=meta.x+uniq[k]+leftPad;const pR=meta.x+uniq[k+1]-rightPad;const pT=curY+(j===0?frameW:mullionW/2);const pB=curY+h-(j===col.h.length-1?frameW:mullionW/2);if(pR-pL<10||pB-pT<10)continue;
-SHAPES.push(`<rect x="${pL}" y="${pT}" width="${pR-pL}" height="${pB-pT}" fill="${GLASS_FILL}" stroke="#000" stroke-width="1"/>`);
-const cell=cells[k]||{dir:col.hDirs[j]||'',isDoor:col.hIsDoor[j],raw:''};
-const curDir=cell.dir||'';const curVee=col.hVees[j]||'';const curBars=col.hBars[j]||[];
-const isDoorSide=curDir==='DL'||curDir==='DR'||!!cell.isDoor;
-const isSideOpen=curDir==='L'||curDir==='R'||isDoorSide;
-const isSlide=['PB','PR','PL','MPB','MPR','MPL'].includes(curDir);
-let inL=pL+2,inR=pR-2,inT=pT+2,inB=pB-2;
-if(curDir!==''||curVee!==''||curBars.length>0){const pad=Math.min(isDoorSide?doorSashW:sashW,(pR-pL)*0.35,(pB-pT)*0.35)||1.5;const s=Math.max(pad,1.5);SHAPES.push(`<rect x="${pL}" y="${pT}" width="${pR-pL}" height="${pB-pT}" fill="none" stroke="#000" stroke-width="1"/>`);inL=pL+s+1;inR=pR-s-1;inT=pT+s+1;inB=pB-s-1;
-if(curBars.length){const barThick=Math.max(2,mullionW);const barYs=[];for(const b of curBars){const by=b.fromBottom?(curY+h-b.val*scale):(curY+b.val*scale);if(by>inT+barThick/2&&by<inB-barThick/2)barYs.push(by);}barYs.sort((a,b)=>a-b);const uniqBars=[];for(const y of barYs)if(!uniqBars.length||y-uniqBars[uniqBars.length-1]>barThick)uniqBars.push(y);const segTops=[inT];for(const y of uniqBars){segTops.push(y-barThick/2);segTops.push(y+barThick/2);}segTops.push(inB);for(let s2=0;s2<segTops.length;s2+=2){const gT=segTops[s2],gB=segTops[s2+1];if(gB-gT>=5)SHAPES.push(`<rect x="${inL}" y="${gT}" width="${inR-inL}" height="${gB-gT}" fill="${GLASS_FILL}" stroke="#000" stroke-width="1"/>`);}for(const y of uniqBars)SHAPES.push(`<rect x="${inL}" y="${y-barThick/2}" width="${inR-inL}" height="${barThick}" fill="#e7e7e7" stroke="#000" stroke-width="1"/>`);}
-else{SHAPES.push(`<rect x="${inL}" y="${inT}" width="${inR-inL}" height="${inB-inT}" fill="${GLASS_FILL}" stroke="#000" stroke-width="1"/>`);}}
-const fid=blockFids[k]||0;
-if(!p.hideNum)SHAPES.push(text(pR-18,pT+12,'F'+fid,10,true));
-if(isSideOpen){const hasLeft=curDir==='DL'||curDir==='L';const midY=pT+(pB-pT)/2;let l1,l2,hX,hY;if(hasLeft){l1=[inR,inT,inL,midY];l2=[inL,midY,inR,inB];hX=inR-4;hY=midY;}else{l1=[inL,inT,inR,midY];l2=[inR,midY,inL,inB];hX=inL+4;hY=midY;}SHAPES.push(`<line x1="${l1[0]}" y1="${l1[1]}" x2="${l1[2]}" y2="${l1[3]}" stroke="#000" stroke-width="1.5" stroke-dasharray="6,4"/>`);SHAPES.push(`<line x1="${l2[0]}" y1="${l2[1]}" x2="${l2[2]}" y2="${l2[3]}" stroke="#000" stroke-width="1.5" stroke-dasharray="6,4"/>`);SHAPES.push(`<line x1="${hX}" y1="${hY-8}" x2="${hX}" y2="${hY+8}" stroke="#000" stroke-width="2.2"/>`);SHAPES.push(`<line x1="${hX+(hasLeft?5:-5)}" y1="${hY}" x2="${hX}" y2="${hY}" stroke="#000" stroke-width="2.2"/>`);}
-else if(isSlide){let dir=curDir;if(dir==='MPB')dir='PB';if(dir==='MPR')dir='PR';if(dir==='MPL')dir='PL';drawSlideArrow((pL+pR)/2,(pT+pB)/2,dir,pR-pL,pB-pT);}
-if(curVee.includes('U'))drawVee(inL,inT,inR,inB,'U');if(curVee.includes('D'))drawVee(inL,inT,inR,inB,'D');}
-curY+=h;}}
-const topY=colMeta[0].y;const sameTop=colMeta.every(m=>Math.abs(m.y-topY)<=1);if(sameTop)SHAPES.push(line(startX,topY,startX+totalW,topY,2.5));else for(const m of colMeta)SHAPES.push(line(m.x,m.y,m.x+m.w,m.y,2.5));
-const botY=colMeta[0].y+colMeta[0].h;const sameBot=colMeta.every(m=>Math.abs((m.y+m.h)-botY)<=1);if(sameBot)SHAPES.push(line(startX,botY,startX+totalW,botY,2.5));else for(const m of colMeta)SHAPES.push(line(m.x,m.y+m.h,m.x+m.w,m.y+m.h,2.5));
-SHAPES.push(line(colMeta[0].x,colMeta[0].y,colMeta[0].x,colMeta[0].y+colMeta[0].h,2.5));const lastM=colMeta[colMeta.length-1];SHAPES.push(line(lastM.x+lastM.w,lastM.y,lastM.x+lastM.w,lastM.y+lastM.h,2.5));
-for(let i=0;i<colMeta.length-1;i++){const a=colMeta[i],b=colMeta[i+1];const sameH=Math.abs(a.h-b.h)<1&&Math.abs(a.y-b.y)<1;if(!sameH){const topBound=Math.min(a.y,b.y);const botBound=Math.max(a.y+a.h,b.y+b.h);SHAPES.push(line(a.x+a.w,topBound,a.x+a.w,botBound,2.5));}}
-const dimX1=startX-35,dimX2=startX-70;SHAPES.push(line(dimX1,startY,dimX1,startY+totalH,1));let curY2=colMeta[0].y;for(let j=0;j<cols[0].h.length;j++){const hPx=cols[0].h[j]*scale;SHAPES.push(line(dimX1-4,curY2,dimX1+4,curY2,1));SHAPES.push(text(dimX1-14,curY2+hPx/2,cols[0].h[j],10));curY2+=hPx;}SHAPES.push(line(dimX1-4,curY2,dimX1+4,curY2,1));
-SHAPES.push(line(dimX2,startY,dimX2,startY+totalH,1));SHAPES.push(line(dimX2-4,startY,dimX2+4,startY,1));SHAPES.push(line(dimX2-4,startY+totalH,dimX2+4,startY+totalH,1));SHAPES.push(text(dimX2-14,startY+totalH/2,totalHmm,11,true));
-const dimY1=startY+totalH+30,dimY2=startY+totalH+55;SHAPES.push(line(startX,dimY1,startX+totalW,dimY1,1));let curX2=startX;for(const col of cols){const wPx=col.w*scale;SHAPES.push(line(curX2,dimY1-4,curX2,dimY1+4,1));SHAPES.push(text(curX2+wPx/2,dimY1-12,col.w,10));curX2+=wPx;}SHAPES.push(line(curX2,dimY1-4,curX2,dimY1+4,1));
-SHAPES.push(line(startX,dimY2,startX+totalW,dimY2,1));SHAPES.push(line(startX,dimY2-4,startX,dimY2+4,1));SHAPES.push(line(startX+totalW,dimY2-4,startX+totalW,dimY2+4,1));SHAPES.push(text(startX+totalW/2,dimY2+14,totalWmm,11,true));
-const areaLabel=(hasAnyDoor?'整窗/门平方：':'整窗平方：')+windowAreaSq.toFixed(3)+'㎡';
-const labelW=Math.max(120,areaLabel.length*7+16);
-const labelX=W-labelW-10, labelY=8;
-SHAPES.push(`<rect x="${labelX}" y="${labelY}" width="${labelW}" height="22" rx="4" fill="#fff" stroke="#2563eb" stroke-width="1"/>`);
-SHAPES.push(`<text x="${labelX+labelW/2}" y="${labelY+15}" font-size="12" font-family="Arial, sans-serif" font-weight="bold" text-anchor="middle" fill="#2563eb">${areaLabel}</text>`);
-const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="100%" height="100%" fill="#fff"/>${SHAPES.join('\n')}</svg>`;document.getElementById('svgBox').innerHTML=svg;}
+  const scale=p.scale;const totalW=totalWmm*scale,totalH=totalHmm*scale;
+  const padL=110,padT=40,padR=40,padB=90;const W=totalW+padL+padR,H=totalH+padT+padB;
+  SHAPES=[];const startX=padL,startY=padT;const colMeta=[];let curX=startX;
+  const GLASS_FILL='#dceeff';
+
+  for(const col of cols){
+    const colW=col.w*scale,colH=col.colHmm*scale;
+    const colY=p.bottomAlign?(startY+totalH-colH):startY;
+    SHAPES.push(`<rect x="${curX}" y="${colY}" width="${colW}" height="${colH}" fill="#e7e7e7"/>`);
+    colMeta.push({x:curX,y:colY,w:colW,h:colH,col,leftPad:p.frameInner*scale,rightPad:p.frameInner*scale});
+    curX+=colW;
+  }
+  const frameW=Math.max(1,p.frameMm*scale),mullionW=Math.max(1,p.mullionMm*scale),sashW=Math.max(1,p.sashMm*scale),doorSashW=Math.max(1,p.doorSashMm*scale);
+  for(let i=0;i<colMeta.length;i++){
+    const cur=colMeta[i];
+    if(i>0){const prev=colMeta[i-1];const same=Math.abs(prev.h-cur.h)<1&&Math.abs(prev.y-cur.y)<1;cur.leftPad=same?mullionW/2:frameW;}
+    if(i<colMeta.length-1){const next=colMeta[i+1];const same=Math.abs(next.h-cur.h)<1&&Math.abs(next.y-cur.y)<1;cur.rightPad=same?mullionW/2:frameW;}
+    else cur.rightPad=frameW;
+  }
+
+  for(const meta of colMeta){
+    const col=meta.col;let curY=meta.y;
+    const segTokens=parseVBySegment(col.vRaw,col.h.length);
+    for(let j=0;j<col.h.length;j++){
+      const h=col.h[j]*scale;
+      const cells=parseSubCells(col.w,segTokens[j]||[],col.hDirs[j]||'',col.hIsDoor[j]);
+      const blockFids=col.blockFids[j]||[];
+      let splitPoints=[0];let acc=0;
+      for(const c of cells){acc+=c.w;if(acc>0&&acc<meta.w)splitPoints.push(acc*scale);}
+      splitPoints.sort((a,b)=>a-b);
+      const uniq=[splitPoints[0]];
+      for(let k=1;k<splitPoints.length;k++){if(splitPoints[k]-uniq[uniq.length-1]>mullionW)uniq.push(splitPoints[k]);}
+      for(let k=1;k<uniq.length-1;k++){
+        const vX=meta.x+uniq[k];
+        const y1=curY+(j===0?frameW:mullionW/2);
+        const y2=curY+h-(j===col.h.length-1?frameW:mullionW/2);
+        SHAPES.push(line(vX,y1,vX,y2,1.5));
+      }
+      for(let k=0;k<uniq.length-1;k++){
+        const leftPad=k===0?meta.leftPad:mullionW/2;
+        const rightPad=k===uniq.length-2?meta.rightPad:mullionW/2;
+        const pL=meta.x+uniq[k]+leftPad;
+        const pR=meta.x+uniq[k+1]-rightPad;
+        const pT=curY+(j===0?frameW:mullionW/2);
+        const pB=curY+h-(j===col.h.length-1?frameW:mullionW/2);
+        if(pR-pL<10||pB-pT<10)continue;
+
+        SHAPES.push(`<rect x="${pL}" y="${pT}" width="${pR-pL}" height="${pB-pT}" fill="${GLASS_FILL}" stroke="#000" stroke-width="1"/>`);
+
+        const cell=cells[k]||{dir:col.hDirs[j]||'',isDoor:col.hIsDoor[j],raw:''};
+        const curDir=cell.dir||'';
+        const curVee=col.hVees[j]||'';
+        const curBars=col.hBars[j]||[];
+        const isDoorSide=curDir==='DL'||curDir==='DR'||!!cell.isDoor;
+        const isSideOpen=curDir==='L'||curDir==='R'||isDoorSide;
+        const isSlide=['PB','PR','PL','MPB','MPR','MPL'].includes(curDir);
+
+        let inL=pL+2,inR=pR-2,inT=pT+2,inB=pB-2;
+        if(curDir!==''||curVee!==''||curBars.length>0){
+          const pad=Math.min(isDoorSide?doorSashW:sashW,(pR-pL)*0.35,(pB-pT)*0.35)||1.5;
+          const s=Math.max(pad,1.5);
+          SHAPES.push(`<rect x="${pL}" y="${pT}" width="${pR-pL}" height="${pB-pT}" fill="none" stroke="#000" stroke-width="1"/>`);
+          inL=pL+s+1;inR=pR-s-1;inT=pT+s+1;inB=pB-s-1;
+          if(curBars.length){
+            const barThick=Math.max(2,mullionW);
+            const barYs=[];
+            for(const b of curBars){
+              const by=b.fromBottom?(curY+h-b.val*scale):(curY+b.val*scale);
+              if(by>inT+barThick/2&&by<inB-barThick/2)barYs.push(by);
+            }
+            barYs.sort((a,b)=>a-b);
+            const uniqBars=[];
+            for(const y of barYs)if(!uniqBars.length||y-uniqBars[uniqBars.length-1]>barThick)uniqBars.push(y);
+            const segTops=[inT];
+            for(const y of uniqBars){segTops.push(y-barThick/2);segTops.push(y+barThick/2);}
+            segTops.push(inB);
+            for(let s2=0;s2<segTops.length;s2+=2){
+              const gT=segTops[s2],gB=segTops[s2+1];
+              if(gB-gT>=5)SHAPES.push(`<rect x="${inL}" y="${gT}" width="${inR-inL}" height="${gB-gT}" fill="${GLASS_FILL}" stroke="#000" stroke-width="1"/>`);
+            }
+            for(const y of uniqBars)SHAPES.push(`<rect x="${inL}" y="${y-barThick/2}" width="${inR-inL}" height="${barThick}" fill="#e7e7e7" stroke="#000" stroke-width="1"/>`);
+          }else{
+            SHAPES.push(`<rect x="${inL}" y="${inT}" width="${inR-inL}" height="${inB-inT}" fill="${GLASS_FILL}" stroke="#000" stroke-width="1"/>`);
+          }
+        }
+
+        const fid=blockFids[k]||0;
+        if(!p.hideNum)SHAPES.push(text(pR-18,pT+12,'F'+fid,10,true));
+
+        if(isSideOpen){
+          const hasLeft=curDir==='DL'||curDir==='L';
+          const midY=pT+(pB-pT)/2;
+          let l1,l2,hX,hY;
+          if(hasLeft){l1=[inR,inT,inL,midY];l2=[inL,midY,inR,inB];hX=inR-4;hY=midY;}
+          else{l1=[inL,inT,inR,midY];l2=[inR,midY,inL,inB];hX=inL+4;hY=midY;}
+          SHAPES.push(`<line x1="${l1[0]}" y1="${l1[1]}" x2="${l1[2]}" y2="${l1[3]}" stroke="#000" stroke-width="1.5" stroke-dasharray="6,4"/>`);
+          SHAPES.push(`<line x1="${l2[0]}" y1="${l2[1]}" x2="${l2[2]}" y2="${l2[3]}" stroke="#000" stroke-width="1.5" stroke-dasharray="6,4"/>`);
+          SHAPES.push(`<line x1="${hX}" y1="${hY-8}" x2="${hX}" y2="${hY+8}" stroke="#000" stroke-width="2.2"/>`);
+          SHAPES.push(`<line x1="${hX+(hasLeft?5:-5)}" y1="${hY}" x2="${hX}" y2="${hY}" stroke="#000" stroke-width="2.2"/>`);
+        }else if(isSlide){
+          let dir=curDir;
+          if(dir==='MPB')dir='PB';
+          if(dir==='MPR')dir='PR';
+          if(dir==='MPL')dir='PL';
+          drawSlideArrow((pL+pR)/2,(pT+pB)/2,dir,pR-pL,pB-pT);
+        }
+        if(curVee.includes('U'))drawVee(inL,inT,inR,inB,'U');
+        if(curVee.includes('D'))drawVee(inL,inT,inR,inB,'D');
+      }
+      curY+=h;
+    }
+  }
+
+  const topY=colMeta[0].y;const sameTop=colMeta.every(m=>Math.abs(m.y-topY)<=1);
+  if(sameTop)SHAPES.push(line(startX,topY,startX+totalW,topY,2.5));
+  else for(const m of colMeta)SHAPES.push(line(m.x,m.y,m.x+m.w,m.y,2.5));
+
+  const botY=colMeta[0].y+colMeta[0].h;const sameBot=colMeta.every(m=>Math.abs((m.y+m.h)-botY)<=1);
+  if(sameBot)SHAPES.push(line(startX,botY,startX+totalW,botY,2.5));
+  else for(const m of colMeta)SHAPES.push(line(m.x,m.y+m.h,m.x+m.w,m.y+m.h,2.5));
+
+  SHAPES.push(line(colMeta[0].x,colMeta[0].y,colMeta[0].x,colMeta[0].y+colMeta[0].h,2.5));
+  const lastM=colMeta[colMeta.length-1];
+  SHAPES.push(line(lastM.x+lastM.w,lastM.y,lastM.x+lastM.w,lastM.y+lastM.h,2.5));
+
+  for(let i=0;i<colMeta.length-1;i++){
+    const a=colMeta[i],b=colMeta[i+1];
+    const sameH=Math.abs(a.h-b.h)<1&&Math.abs(a.y-b.y)<1;
+    if(!sameH){
+      const topBound=Math.min(a.y,b.y);
+      const botBound=Math.max(a.y+a.h,b.y+b.h);
+      SHAPES.push(line(a.x+a.w,topBound,a.x+a.w,botBound,2.5));
+    }
+  }
+
+  const dimX1=startX-35,dimX2=startX-70;
+  SHAPES.push(line(dimX1,startY,dimX1,startY+totalH,1));
+  let curY2=colMeta[0].y;
+  for(let j=0;j<cols[0].h.length;j++){
+    const hPx=cols[0].h[j]*scale;
+    SHAPES.push(line(dimX1-4,curY2,dimX1+4,curY2,1));
+    SHAPES.push(text(dimX1-14,curY2+hPx/2,cols[0].h[j],10));
+    curY2+=hPx;
+  }
+  SHAPES.push(line(dimX1-4,curY2,dimX1+4,curY2,1));
+  SHAPES.push(line(dimX2,startY,dimX2,startY+totalH,1));
+  SHAPES.push(line(dimX2-4,startY,dimX2+4,startY,1));
+  SHAPES.push(line(dimX2-4,startY+totalH,dimX2+4,startY+totalH,1));
+  SHAPES.push(text(dimX2-14,startY+totalH/2,totalHmm,11,true));
+
+  const dimY1=startY+totalH+30,dimY2=startY+totalH+55;
+  SHAPES.push(line(startX,dimY1,startX+totalW,dimY1,1));
+  let curX2=startX;
+  for(const col of cols){
+    const wPx=col.w*scale;
+    SHAPES.push(line(curX2,dimY1-4,curX2,dimY1+4,1));
+    SHAPES.push(text(curX2+wPx/2,dimY1-12,col.w,10));
+    curX2+=wPx;
+  }
+  SHAPES.push(line(curX2,dimY1-4,curX2,dimY1+4,1));
+  SHAPES.push(line(startX,dimY2,startX+totalW,dimY2,1));
+  SHAPES.push(line(startX,dimY2-4,startX,dimY2+4,1));
+  SHAPES.push(line(startX+totalW,dimY2-4,startX+totalW,dimY2+4,1));
+  SHAPES.push(text(startX+totalW/2,dimY2+14,totalWmm,11,true));
+
+  const areaLabel=(hasAnyDoor?'整窗/门平方：':'整窗平方：')+windowAreaSq.toFixed(3)+'㎡';
+  const labelW=Math.max(120,areaLabel.length*7+16);
+  const labelX=W-labelW-10, labelY=8;
+  SHAPES.push(`<rect x="${labelX}" y="${labelY}" width="${labelW}" height="22" rx="4" fill="#fff" stroke="#2563eb" stroke-width="1"/>`);
+  SHAPES.push(`<text x="${labelX+labelW/2}" y="${labelY+15}" font-size="12" font-family="Arial, sans-serif" font-weight="bold" text-anchor="middle" fill="#2563eb">${areaLabel}</text>`);
+
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="100%" height="100%" fill="#fff"/>${SHAPES.join('\n')}</svg>`;
+  document.getElementById('svgBox').innerHTML=svg;
+}
 function line(x1,y1,x2,y2,w=1){return`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#000" stroke-width="${w}"/>`;}
 function text(x,y,str,size=11,bold=false){return`<text x="${x}" y="${y}" font-size="${size}" font-family="Arial, sans-serif" text-anchor="middle" dominant-baseline="middle" fill="#000" ${bold?'font-weight="bold"':''}>${str}</text>`;}
 function drawSlideArrow(cx,cy,dir,boxW,boxH){let len=Math.min(boxW*0.42,boxH*0.25,26);if(len<15)len=15;const head=Math.max(4.5,len*0.28),thick=2.0;if(dir==='PB'){drawOneArrow(cx-len*0.26,cy,len*0.45,head,thick,1);drawOneArrow(cx+len*0.26,cy,len*0.45,head,thick,-1);}else if(dir==='PR')drawOneArrow(cx,cy,len,head,thick,1);else if(dir==='PL')drawOneArrow(cx,cy,len,head,thick,-1);}

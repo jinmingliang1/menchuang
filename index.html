@@ -47,6 +47,8 @@ th,td{border:1px solid #e5e7eb;padding:6px 4px;text-align:center}
 th{background:#f3f4f6;font-weight:600;font-size:12px;color:#374151}
 .fid-cell{color:#2563eb;font-weight:600;font-size:11px}
 .total{font-weight:700;color:#b91c1c;font-size:15px;margin-top:8px;text-align:right}
+#matBox,#glassBox{overflow-x:auto;-webkit-overflow-scrolling:touch}
+#matBox table,#glassBox table{min-width:360px}
 .empty{text-align:center;color:#9ca3af;padding:40px 20px;font-size:14px}
 .empty .big{font-size:40px;margin-bottom:8px}
 .sec-title{font-size:12px;color:#9ca3af;margin:14px 0 6px;padding-left:2px}
@@ -347,6 +349,15 @@ function run(){
       addMat('中挺',cols[i].colHmm-2*p.frameInner+p.midAdd,1,midFid);
     }
   }
+  // 横中挺（高度分段之间）
+  for(const col of cols){
+    if(col.h.length>1){
+      for(let j=0;j<col.h.length-1;j++){
+        const midFid=(col.blockFids[j]||[])[0]||0;
+        addMat('中挺',col.w-2*p.frameInner+p.midAdd,1,midFid);
+      }
+    }
+  }
 
   // 各段处理
   for(const col of cols){
@@ -363,7 +374,10 @@ function run(){
           addMat('压条',col._doorBw,2,fid);
           addMat('压条',col._doorBh,2,fid);
           addGlass(col._doorBw-p.k1,col._doorBh+44-p.l1,1,fid);
-          if(k===0)addMat('门槛',col._doorThreshold,1,fid);
+          if(k===0){
+            addMat('门槛',col._doorThreshold,1,fid);
+            if(col.doorLeafCount>=2)addMat('假中挺',col._doorSh,1,fid);
+          }
         }
         continue;
       }
@@ -385,7 +399,10 @@ function run(){
             const bw=sw-2*p.doorDeduct,bh=sh-2*p.doorDeduct-44;
             addMat('压条',bw,2,fid);addMat('压条',bh,2,fid);
             addGlass(bw-p.k1,bh+44-p.l1,1,fid);
-            if(k===0)addMat('门槛',col.w-2*p.frameInner+p.midAdd,1,fid);
+            if(k===0){
+              addMat('门槛',col.w-2*p.frameInner+p.midAdd,1,fid);
+              if(isDouble)addMat('假中挺',sh,1,fid);
+            }
           }else if(isS){
             const sw=cw+p.sashAdd,sh=hs-2*p.frameInner+p.sashAdd;
             addMat('扇',sw,2,fid);addMat('扇',sh,2,fid);
@@ -411,7 +428,14 @@ function run(){
         addGlass(bw-p.k1,bh+44-p.l1,1,fid);
       }else{
         const fw=col.hasSash?col.w-wDeduct:(col.hasDoor?col.w-2*p.frameInner:(sumSashNet>0&&fixedColsCount>0?fixedNetW:col.w-2*p.frameInner));
-        const fh=(j===0&&hasAnySash&&sashBlockH>0)?col.colHmm-2*p.frameInner-(sashBlockH-(singleBlock?2*p.frameInner:p.sashHDeduct))-p.mullionInner-44:col.h[j]-2*p.frameInner-44;
+        let fh;
+        if(col.hasDoor&&j===col.doorBlockIdx-1){
+          // ★ 门段紧邻上方的固定段（如 F5）：按总高 − 门洞净高 − 其余扣减
+          const doorNetH=col.h[col.doorBlockIdx]-p.halfMullion-p.threshold;
+          fh=col.colHmm-p.frameInner-p.mullionInner-p.threshold-doorNetH-2*p.beadW;
+        }else{
+          fh=(j===0&&hasAnySash&&sashBlockH>0&&!col.hasDoor)?col.colHmm-2*p.frameInner-(sashBlockH-(singleBlock?2*p.frameInner:p.sashHDeduct))-p.mullionInner-44:col.h[j]-2*p.frameInner-44;
+        }
         addMat('压条',fw,2,fid);addMat('压条',fh,2,fid);
         addGlass(fw-p.k1,fh+44-p.l1,1,fid);
       }

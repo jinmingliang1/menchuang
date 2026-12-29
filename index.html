@@ -210,12 +210,12 @@ let colsData=[];
 function addCol(w='',h='',v=''){colsData.push({w,h,v});renderColInputs();}
 function renderColInputs(){const box=document.getElementById('colList');if(!colsData.length){box.innerHTML='<div class="empty" style="padding:20px">还没有列，点下方加一列</div>';return;}box.innerHTML=colsData.map((c,i)=>`<div class="col-item"><span class="num">第 ${i+1} 列</span><button class="col-del" onclick="delCol(${i})">✕</button><div class="field"><label>宽度 (mm)</label><input type="text" value="${c.w}" oninput="colsData[${i}].w=this.value"></div><div class="field"><label>高度分段</label><input type="text" value="${c.h}" oninput="colsData[${i}].h=this.value"></div><div class="field"><label>竖挺/开启</label><input type="text" value="${c.v}" oninput="colsData[${i}].v=this.value"></div></div>`).join('');}
 function delCol(i){colsData.splice(i,1);renderColInputs();}
-function loadDemo(){colsData=[{w:'630',h:'500 1200<',v:''},{w:'1330',h:'500 1200',v:''},{w:'1600',h:'500 2100',v:'0 800<m 800>m'}];renderColInputs();switchTabByName('draw');run();}
+function loadDemo(){colsData=[{w:'630',h:'500 1200<',v:''},{w:'1330',h:'500,1200>',v:''},{w:'1600',h:'500 2100',v:'0, 800<m 800>m'},{w:'620',h:'500 1500>',v:''}];renderColInputs();switchTabByName('draw');run();}
 function baseSpec(s){if(!s)return'';const str=String(s);for(const sep of['|','｜',':','：','#']){const p=str.indexOf(sep);if(p>-1)return str.substring(0,p);}return str;}
 function parseNum(s){if(!s)return 0;return parseFloat(baseSpec(s).replace(/[^0-9.]/g,''))||0;}
 function isDoorSpec(s){if(!s)return false;return /[门mMdD]/.test(baseSpec(s));}
-function hasSym(s){if(!s)return false;return /[<>＜＞→←^vV]|->|<-/.test(baseSpec(s));}
-function getDir(s){if(!s)return'';const str=baseSpec(s);const isDoor=isDoorSpec(str);const r=/[>＞→]|->/.test(str),l=/[<＜←]|<-/.test(str);if(r&&l)return isDoor?'MPB':'PB';if(l)return isDoor?'DL':'L';if(r)return isDoor?'DR':'R';if(isDoor)return'DL';return'';}
+function hasSym(s){if(!s)return false;return /[<>＜＞《》→←^vV]|->|<-/.test(baseSpec(s));}
+function getDir(s){if(!s)return'';const str=baseSpec(s);const isDoor=isDoorSpec(str);const r=/[>＞》→]|->/.test(str),l=/[<＜《←]|<-/.test(str);if(r&&l)return isDoor?'MPB':'PB';if(l)return isDoor?'DL':'L';if(r)return isDoor?'DR':'R';if(isDoor)return'DL';return'';}
 function getVee(s){if(!s)return'';const str=baseSpec(s);if(isDoorSpec(str))return'';let res='';if(str.indexOf('^')>-1)res+='U';if(/[vV]/.test(str))res+='D';return res;}
 function getBars(s){if(!s)return[];const str=String(s);let sep=null;for(const x of['|','｜',':','：','#']){if(str.indexOf(x)>-1){sep=x;break;}}if(!sep)return[];const bars=[];for(const p of str.split(sep).slice(1)){const t=p.trim();if(!t)continue;const fb=/[bB底]/.test(t);const v=parseFloat(t.replace(/[^0-9.]/g,''));if(!isNaN(v)&&v>0)bars.push({val:v,fromBottom:fb});}return bars;}
 let LAST_MAT=[],LAST_GLASS=[];
@@ -240,28 +240,44 @@ function parseVBySegment(vStr,hCount){
   return out;
 }
 function parseSubCells(colW,segToks,fallbackDir,fallbackIsDoor){
-  const toks=(segToks||[]).filter(t=>t&&t!=='0');
+  let raw=(segToks||[]).filter(t=>t&&t!=='0');
+  const merged=[];
+  for(const t of raw){
+    if(!/\d/.test(t)&&merged.length){merged[merged.length-1]+=t;}
+    else merged.push(t);
+  }
+  const toks=merged.filter(t=>t&&t!=='0');
   if(!toks.length)return[{w:colW,dir:fallbackDir||'',isDoor:!!fallbackIsDoor,raw:''}];
-  const pts=toks.map(tk=>({pos:parseNum(tk),tk})).filter(x=>x.pos>0&&x.pos<colW).sort((a,b)=>a.pos-b.pos);
-  if(!pts.length)return[{w:colW,dir:fallbackDir||'',isDoor:!!fallbackIsDoor,raw:''}];
-  const cells=[];let prev=0;
-  for(let i=0;i<pts.length;i++){
-    const cur=pts[i];const nextPos=(i<pts.length-1)?pts[i+1].pos:colW;
-    cells.push({w:nextPos-prev,dir:getDir(cur.tk)||fallbackDir||'',isDoor:isDoorSpec(cur.tk)||!!fallbackIsDoor,raw:cur.tk});
-    prev=nextPos;
+  if(toks.length===1){
+    const tk=toks[0],num=parseNum(tk);
+    if(!hasSym(tk)&&!isDoorSpec(tk)&&num>0&&num<colW*0.9){
+      return[{w:num,dir:fallbackDir||'',isDoor:!!fallbackIsDoor,raw:tk},{w:colW-num,dir:fallbackDir||'',isDoor:!!fallbackIsDoor,raw:''}];
+    }
+    return[{w:colW,dir:getDir(tk)||fallbackDir||'',isDoor:isDoorSpec(tk)||!!fallbackIsDoor,raw:tk}];
+  }
+  const cells=[];
+  for(const tk of toks){
+    let cw=parseNum(tk);if(cw<=0)cw=colW/toks.length;
+    cells.push({w:cw,dir:getDir(tk)||fallbackDir||'',isDoor:isDoorSpec(tk)||!!fallbackIsDoor,raw:tk});
   }
   return cells;
 }
 function assignFids(cols){
   let fid=1;
   for(const col of cols){
-    const segT=parseVBySegment(col.vRaw,col.h.length);
+    col.blockFids=[];
     for(let j=0;j<col.h.length;j++){
-      const cells=parseSubCells(col.w,segT[j]||[],col.hDirs[j]||'',col.hIsDoor[j]);
-      col.blockFids=col.blockFids||[];
+      const cells=col.blockSpecs[j]||[];
       col.blockFids[j]=cells.map(()=>fid++);
     }
   }
+}
+function calcFixedMultiFh(col,j,p){
+  const n=col.h.length;
+  const brightNetH=col.h[0]-p.frameInner-p.mullionInner+p.halfMullion;
+  if(j===0)return brightNetH-2*p.beadW;
+  const remainNetH=col.colHmm-2*p.frameInner-(n-1)*p.mullionInner-brightNetH;
+  return remainNetH/(n-1)-2*p.beadW;
 }
 function run(){
   if(!colsData.length){alert('请先在「尺寸」页添加列');return;}
@@ -272,177 +288,226 @@ function run(){
     const hArr=segs.map(s=>s.h),hDirs=segs.map(s=>s.dir||''),hVees=segs.map(s=>s.vee||''),hBars=segs.map(s=>s.bars||[]),hIsDoor=segs.map(s=>!!s.isDoor);
     const vRaw=String(cd.v||'').trim();let vArr=vRaw?vRaw.split(/[,，\s]+/).filter(Boolean):[];
     let colHmm=hArr.reduce((a,b)=>a+b,0);if(colHmm>maxColHmm)maxColHmm=colHmm;
-    cols.push({w:wVal,h:hArr,v:vArr,vRaw,hDirs,hVees,hBars,hIsDoor,colHmm,hasSash:false,hasDoor:false,hasLocalSplit:false,doorBlockIdx:-1,doorLeafCount:0,blockFids:[]});
+    cols.push({w:wVal,h:hArr,v:vArr,vRaw,hDirs,hVees,hBars,hIsDoor,colHmm,hasSash:false,hasDoor:false,hasLocalSplit:false,doorBlockIdx:-1,doorLeafCount:0,isMixedDoor:false,grpSize:1,grpNetW:0,blockSpecs:[],blockFids:[]});
     totalWmm+=wVal;
   }
   if(!cols.length||maxColHmm<=0){alert('请至少填一列有效的宽度和高度');return;}
-  const singleCol=(cols.length===1);
   for(const col of cols){
-    const segTokens=parseVBySegment(col.vRaw,col.h.length);
+    const segT=parseVBySegment(col.vRaw,col.h.length);
     for(let j=0;j<col.h.length;j++){
-      const toks=(segTokens[j]||[]).filter(t=>t!=='0');
-      if(toks.length>1)col.hasLocalSplit=true;
+      const cells=parseSubCells(col.w,segT[j]||[],col.hDirs[j]||'',col.hIsDoor[j]);
+      col.blockSpecs[j]=cells;
+      if(cells.length>1)col.hasLocalSplit=true;
       let dc=0;
-      for(const tk of toks){if(isDoorSpec(tk)||['DL','DR','MPB','MPR','MPL'].includes(getDir(tk)))dc++;}
-      if(col.hIsDoor[j])dc++;
-      if(dc>0){col.hasDoor=true;col.doorBlockIdx=j;col.doorLeafCount=Math.max(1,dc);}
+      for(const c of cells){if(c.isDoor||['DL','DR','MPB','MPR','MPL'].includes(c.dir))dc++;}
+      if(dc>0){col.hasDoor=true;col.doorBlockIdx=j;col.doorLeafCount=Math.max(col.doorLeafCount,dc);}
+    }
+    if(col.hasDoor&&col.doorBlockIdx>=0){
+      const cells=col.blockSpecs[col.doorBlockIdx]||[];
+      let dc=0;for(const c of cells)if(c.isDoor||['DL','DR','MPB','MPR','MPL'].includes(c.dir))dc++;
+      col.isMixedDoor=cells.length>1&&dc>0&&dc<cells.length;
     }
   }
   assignFids(cols);
 
-  // 预计算门扇参数（列级别，整列宽一次算）
-  for(const col of cols){
-    if(col.hasDoor){
-      const doorH=col.h[col.doorBlockIdx]||col.colHmm;
-      const isDouble=col.doorLeafCount>=2;
-      const doorNetW=col.w-2*p.frameInner;
-      col._doorSw=isDouble?Math.round((doorNetW+4)/2):(doorNetW+p.sashAdd);
-      col._doorSh=doorH-p.halfMullion-p.threshold+p.sashAdd;
-      col._doorBw=col._doorSw-2*p.doorDeduct;
-      col._doorBh=col._doorSh-2*p.doorDeduct-44;
-      col._doorThreshold=doorNetW+p.midAdd;
-    }
+  let gStart=0;
+  while(gStart<cols.length){
+    let gEnd=gStart+1;
+    while(gEnd<cols.length&&cols[gEnd].hasDoor===cols[gStart].hasDoor&&Math.abs(cols[gEnd].colHmm-cols[gStart].colHmm)<1)gEnd++;
+    const gCols=cols.slice(gStart,gEnd),gSize=gCols.length;
+    for(const c of gCols){c.grpSize=gSize;c.grpNetW=0;}
+    if(!gCols[0].hasDoor){
+      const validCols=gCols.filter(c=>!c.hasLocalSplit);
+      let totalNetW=0;for(const c of validCols)totalNetW+=c.w;
+      totalNetW-=2*p.frameInner+Math.max(0,validCols.length-1)*p.mullionInner;
+      let usedNetW=0;
+      for(let i=0;i<validCols.length;i++){
+        const c=validCols[i];
+        let has=c.hDirs.some(d=>d!=='')||c.hVees.some(v=>v!=='');
+        if(!has)has=c.v.some(v=>hasSym(v));
+        c.hasSash=has;
+        if(i===validCols.length-1)c.grpNetW=totalNetW-usedNetW;
+        else{
+          const sideDeduct=(validCols.length===1)?2*p.frameInner:(i===0?p.frameInner+p.halfMullion:2*p.halfMullion);
+          c.grpNetW=c.w-sideDeduct;usedNetW+=c.grpNetW;
+        }
+      }
+    }else for(const c of gCols)c.grpNetW=c.w-2*p.frameInner;
+    gStart=gEnd;
   }
 
-  let hasAnySash=false,sashBlockH=0,sumSashNet=0,winTotalWmm=0,winColsCount=0,fixedColsCount=0;
-  for(const col of cols){
-    if(col.hasDoor||col.hasLocalSplit)continue;
-    winTotalWmm+=col.w;winColsCount++;
-    let has=col.hDirs.some((d,i)=>d!==''||col.hVees[i]!=='');if(!has)has=col.v.some(v=>hasSym(v));
-    col.hasSash=has;
-    if(has){hasAnySash=true;sumSashNet+=(col.w-(singleCol?2*p.frameInner:p.sashWDeduct));for(let k=0;k<col.h.length;k++){if(col.hDirs[k]&&col.h[k]>sashBlockH)sashBlockH=col.h[k];}}else fixedColsCount++;
-  }
-  const winM=Math.max(0,winColsCount-1);let fixedNetW=0;
-  if(sumSashNet>0&&fixedColsCount>0)fixedNetW=(winTotalWmm-2*p.frameInner-sumSashNet-winM*p.mullionInner)/fixedColsCount;
   const materials=[],glasses=[];let matSeq=0;
   const addMat=(cat,len,qty,fid)=>{
     if(len<=0||qty<=0)return;
-    len=Math.round(len*10)/10;
-    const f=fid||0;
+    len=Math.round(len*10)/10;const f=fid||0;
     const ex=materials.find(m=>m.cat===cat&&Math.abs(m.len-len)<0.01&&(m.fid||0)===f);
-    if(ex){ex.qty+=qty;}
-    else materials.push({cat,len,qty,seq:matSeq++,fid:f,fids:f?[f]:[]});
+    if(ex)ex.qty+=qty;else materials.push({cat,len,qty,seq:matSeq++,fid:f,fids:f?[f]:[]});
   };
   const addGlass=(w,h,qty,fid)=>{
     if(w<=0||h<=0||qty<=0)return;
-    w=Math.round(w);h=Math.round(h);
-    const f=fid||0;
+    w=Math.round(w);h=Math.round(h);const f=fid||0;
     const ex=glasses.find(g=>g.w===w&&g.h===h&&(g.fid||0)===f);
-    if(ex){ex.qty+=qty;}
-    else glasses.push({w,h,qty,seq:matSeq++,fid:f,fids:f?[f]:[]});
+    if(ex)ex.qty+=qty;else glasses.push({w,h,qty,seq:matSeq++,fid:f,fids:f?[f]:[]});
   };
 
-  // 框（整组，fid=组内第一个cell）
   let gi=0;
   while(gi<cols.length){
-    const cur=cols[gi];const isD=cur.hasDoor;let grpW=cur.w;const grpH=cur.colHmm;let j=gi+1;
+    const cur=cols[gi],isD=cur.hasDoor;let grpW=cur.w;const grpH=cur.colHmm;let j=gi+1;
     while(j<cols.length&&cols[j].hasDoor===isD&&Math.abs(cols[j].colHmm-grpH)<1){grpW+=cols[j].w;j++;}
     const boxFid=(cols[gi].blockFids[0]||[])[0]||0;
-    if(isD){addMat('框',grpW,1,boxFid);addMat('框(大小头)',grpH,2,boxFid);}
-    else{addMat('框',grpW,2,boxFid);addMat('框',grpH,2,boxFid);}
+    if(isD){
+      addMat('框',grpW,1,boxFid);
+      let anyMixed=false;for(let k=gi;k<j;k++)if(cols[k].isMixedDoor)anyMixed=true;
+      if(anyMixed){addMat('框',grpH,1,boxFid);addMat('框(大小头)',grpH,1,boxFid);}
+      else addMat('框(大小头)',grpH,2,boxFid);
+    }else{addMat('框',grpW,2,boxFid);addMat('框',grpH,2,boxFid);}
     gi=j;
   }
-  // 中挺（列间，fid=左侧列第一个cell）
   for(let i=0;i<cols.length-1;i++){
     if(cols[i].hasDoor===cols[i+1].hasDoor&&Math.abs(cols[i].colHmm-cols[i+1].colHmm)<1){
       const midFid=(cols[i].blockFids[0]||[])[0]||0;
       addMat('中挺',cols[i].colHmm-2*p.frameInner+p.midAdd,1,midFid);
     }
   }
-  // 横中挺（高度分段之间）
-  for(const col of cols){
-    if(col.h.length>1){
-      for(let j=0;j<col.h.length-1;j++){
-        const midFid=(col.blockFids[j]||[])[0]||0;
-        addMat('中挺',col.w-2*p.frameInner+p.midAdd,1,midFid);
-      }
-    }
-  }
 
-  // 各段处理
   for(const col of cols){
-    const segT=parseVBySegment(col.vRaw,col.h.length);
-    for(let j=0;j<col.h.length;j++){
-      // ===== 门段：按 cell 分配门扇 =====
-      if(col.hasDoor&&j===col.doorBlockIdx){
-        const cells=parseSubCells(col.w,segT[j]||[],col.hDirs[j]||'',col.hIsDoor[j]);
-        const fids=col.blockFids[j]||[];
+    const netW=col.grpNetW>0?col.grpNetW:(col.w-2*p.frameInner);
+    const hDeduct=col.h.length===1?2*p.frameInner:p.frameInner+p.halfMullion;
+    const f0=(col.blockFids[0]||[])[0]||0;
+    for(let j=1;j<col.h.length;j++){
+      const fid=(col.blockFids[j]||[])[0]||0;
+      addMat('中挺',netW+p.midAdd,1,fid);
+    }
+    if(col.hasDoor&&col.doorBlockIdx>=0){
+      const fids=col.blockFids[col.doorBlockIdx]||[];
+      const cells=col.blockSpecs[col.doorBlockIdx]||[];
+      const hs=col.h[col.doorBlockIdx];
+      if(col.isMixedDoor){
+        const brightNetH=col.doorBlockIdx>0?(col.h[col.doorBlockIdx-1]-p.frameInner-p.mullionInner+p.halfMullion):0;
+        const vMidH=col.doorBlockIdx>0?(col.colHmm-p.frameInner-p.mullionInner-brightNetH+p.midAdd/2):(hs-p.frameInner-p.halfMullion+p.midAdd);
+        addMat('中挺',vMidH,cells.length-1,fids[0]||0);
         for(let k=0;k<cells.length;k++){
-          const fid=fids[k]||0;
-          addMat('门扇',col._doorSw,2,fid);
-          addMat('门扇',col._doorSh,2,fid);
-          addMat('压条',col._doorBw,2,fid);
-          addMat('压条',col._doorBh,2,fid);
-          addGlass(col._doorBw-p.k1,col._doorBh+44-p.l1,1,fid);
-          if(k===0){
-            addMat('门槛',col._doorThreshold,1,fid);
-            if(col.doorLeafCount>=2)addMat('假中挺',col._doorSh,1,fid);
-          }
-        }
-        continue;
-      }
-      const cells=parseSubCells(col.w,segT[j]||[],col.hDirs[j]||'',col.hIsDoor[j]);
-      const fids=col.blockFids[j]||[],hs=col.h[j];
-      if(cells.length>1){
-        const midFid=fids[0]||0;
-        addMat('中挺',hs-2*p.frameInner+p.midAdd,cells.length-1,midFid);
-        for(let k=0;k<cells.length;k++){
-          const c=cells[k],fid=fids[k]||0,cw=c.w-2*p.frameInner;
+          const c=cells[k],fid=fids[k]||0;
+          const cellNetW=c.w-(k===0?p.frameInner:p.mullionInner/2)-(k===cells.length-1?p.frameInner:p.mullionInner/2);
           const isD=c.isDoor||['DL','DR','MPB','MPR','MPL'].includes(c.dir);
           const isS=!isD&&(c.dir!==''||hasSym(c.raw));
           if(isD){
-            const doorCountInSeg=cells.filter(x=>x.isDoor||['DL','DR','MPB','MPR','MPL'].includes(x.dir)).length;
-            const isDouble=doorCountInSeg>=2;
-            const sw=isDouble?Math.round((col.w-2*p.frameInner+4)/2):(c.w-2*p.frameInner+p.sashAdd);
-            const sh=hs-p.halfMullion-p.threshold+p.sashAdd;
+            const sw=cellNetW+p.sashAdd,sh=hs-p.halfMullion-p.threshold+p.sashAdd;
             addMat('门扇',sw,2,fid);addMat('门扇',sh,2,fid);
-            const bw=sw-2*p.doorDeduct,bh=sh-2*p.doorDeduct-44;
+            const bw=sw-2*p.doorDeduct,bh=sh-2*p.doorDeduct-2*p.beadW;
             addMat('压条',bw,2,fid);addMat('压条',bh,2,fid);
-            addGlass(bw-p.k1,bh+44-p.l1,1,fid);
-            if(k===0){
-              addMat('门槛',col.w-2*p.frameInner+p.midAdd,1,fid);
-              if(isDouble)addMat('假中挺',sh,1,fid);
-            }
+            addGlass(bw-p.k1,bh+2*p.beadW-p.l1,1,fid);
+            addMat('门槛',cellNetW+p.midAdd,1,fid);
           }else if(isS){
-            const sw=cw+p.sashAdd,sh=hs-2*p.frameInner+p.sashAdd;
+            const sw=cellNetW+p.sashAdd,sh=hs-p.halfMullion+p.sashAdd;
             addMat('扇',sw,2,fid);addMat('扇',sh,2,fid);
-            const bw=sw-2*p.sashProfile,bh=sh-2*p.sashProfile-44;
+            const bw=sw-2*p.sashProfile,bh=sh-2*p.sashProfile-2*p.beadW;
             addMat('压条',bw,2,fid);addMat('压条',bh,2,fid);
-            addGlass(bw-p.k1,bh+44-p.l1,1,fid);
+            addGlass(bw-p.k1,bh+2*p.beadW-p.l1,1,fid);
           }else{
-            const fw=cw,fh=hs-2*p.frameInner-44;
+            const fw=cellNetW;
+            const fh=col.doorBlockIdx>0?(col.colHmm-2*p.frameInner-p.mullionInner-brightNetH-2*p.beadW):(hs-2*p.frameInner-2*p.beadW);
             addMat('压条',fw,2,fid);addMat('压条',fh,2,fid);
-            addGlass(fw-p.k1,fh+44-p.l1,1,fid);
+            addGlass(fw-p.k1,fh+2*p.beadW-p.l1,1,fid);
+            addMat('框(大小头)',cellNetW+p.mullionInner/2+p.beadW,1,fid);
           }
+        }
+        for(let j=0;j<col.h.length;j++){
+          if(j===col.doorBlockIdx)continue;
+          const fid=(col.blockFids[j]||[])[0]||0;
+          const lightBeadW=netW;
+          const lightBeadH=(j===0&&col.doorBlockIdx>0)?(col.h[0]-p.frameInner-p.mullionInner+p.halfMullion-2*p.beadW):(col.h[j]-2*p.frameInner-2*p.beadW);
+          addMat('压条',lightBeadW,2,fid);addMat('压条',lightBeadH,2,fid);
+          addGlass(lightBeadW-p.k1,lightBeadH+2*p.beadW-p.l1,1,fid);
         }
         continue;
       }
-      // 单 cell 非门段
-      const wDeduct=singleCol?2*p.frameInner:p.sashWDeduct,singleBlock=(col.h.length===1),fid=fids[0]||0;
-      const isS=(col.hDirs[j])||(col.hVees[j]);
-      if(isS){
-        const sw=col.w-wDeduct+p.sashAdd,hD=singleBlock?2*p.frameInner:p.sashHDeduct,sh=col.h[j]-hD+p.sashAdd;
-        addMat('扇',sh,2,fid);addMat('扇',sw,2,fid);
-        const bw=sw-2*p.sashProfile,bh=sh-2*p.sashProfile-44;
-        addMat('压条',bw,2,fid);addMat('压条',bh,2,fid);
-        addGlass(bw-p.k1,bh+44-p.l1,1,fid);
-      }else{
-        const fw=col.hasSash?col.w-wDeduct:(col.hasDoor?col.w-2*p.frameInner:(sumSashNet>0&&fixedColsCount>0?fixedNetW:col.w-2*p.frameInner));
-        let fh;
-        if(col.hasDoor&&j===col.doorBlockIdx-1){
-          // ★ 门段紧邻上方的固定段（如 F5）：按总高 − 门洞净高 − 其余扣减
-          const doorNetH=col.h[col.doorBlockIdx]-p.halfMullion-p.threshold;
-          fh=col.colHmm-p.frameInner-p.mullionInner-p.threshold-doorNetH-2*p.beadW;
-        }else{
-          fh=(j===0&&hasAnySash&&sashBlockH>0&&!col.hasDoor)?col.colHmm-2*p.frameInner-(sashBlockH-(singleBlock?2*p.frameInner:p.sashHDeduct))-p.mullionInner-44:col.h[j]-2*p.frameInner-44;
+      // 纯门
+      addMat('门槛',col.w-2*p.frameInner+p.midAdd,1,fids[0]||0);
+      const doorNetW=col.w-2*p.frameInner;
+      const sashH=hs-p.halfMullion-p.threshold+p.sashAdd;
+      if(col.doorLeafCount>=2){
+        const sashW=Math.round((doorNetW+4)/2);
+        for(let k=0;k<cells.length;k++){
+          const fid=fids[k]||0;
+          addMat('门扇',sashW,2,fid);addMat('门扇',sashH,2,fid);
+          const bw=sashW-2*p.doorDeduct,bh=sashH-2*p.doorDeduct-2*p.beadW;
+          addMat('压条',bw,2,fid);addMat('压条',bh,2,fid);
+          addGlass(bw-p.k1,bh+2*p.beadW-p.l1,1,fid);
         }
+        addMat('假中挺',sashH,1,fids[0]||0);
+      }else{
+        const sashW=doorNetW+p.sashAdd;
+        for(let k=0;k<cells.length;k++){
+          const fid=fids[k]||0;
+          addMat('门扇',sashW,2,fid);addMat('门扇',sashH,2,fid);
+          const bw=sashW-2*p.doorDeduct,bh=sashH-2*p.doorDeduct-2*p.beadW;
+          addMat('压条',bw,2,fid);addMat('压条',bh,2,fid);
+          addGlass(bw-p.k1,bh+2*p.beadW-p.l1,1,fid);
+        }
+      }
+      for(let j=0;j<col.h.length;j++){
+        if(j===col.doorBlockIdx)continue;
+        const fid=(col.blockFids[j]||[])[0]||0;
+        const lightBeadW=col.w-2*p.frameInner;
+        const lightBeadH=col.colHmm-(sashH-p.sashAdd)-p.threshold-p.mullionInner-p.frameInner-2*p.beadW;
+        addMat('压条',lightBeadW,2,fid);addMat('压条',lightBeadH,2,fid);
+        addGlass(lightBeadW-p.k1,lightBeadH+2*p.beadW-p.l1,1,fid);
+      }
+      continue;
+    }
+
+    if(col.hasLocalSplit){
+      for(let j=0;j<col.h.length;j++){
+        const cells=col.blockSpecs[j]||[],fids=col.blockFids[j]||[];
+        if(cells.length>1){
+          const topD=j===0?p.frameInner:p.halfMullion,botD=j===col.h.length-1?p.frameInner:p.halfMullion;
+          addMat('中挺',col.h[j]-topD-botD+p.midAdd,cells.length-1,fids[0]||0);
+        }
+        let sumW=0;for(const c of cells)sumW+=c.w;if(sumW<=0)sumW=col.w;
+        const totalNetW=col.w-2*p.frameInner-Math.max(0,cells.length-1)*p.mullionInner;
+        for(let k=0;k<cells.length;k++){
+          const c=cells[k],fid=fids[k]||0;
+          const subNetW=totalNetW*(c.w/sumW);
+          const isS=!c.isDoor&&(c.dir!==''||hasSym(c.raw));
+          if(isS){
+            const sw=subNetW+p.sashAdd,sh=col.h[j]-hDeduct+p.sashAdd;
+            addMat('扇',sw,2,fid);addMat('扇',sh,2,fid);
+            const bw=sw-2*p.sashProfile,bh=sh-2*p.sashProfile-2*p.beadW;
+            addMat('压条',bw,2,fid);addMat('压条',bh,2,fid);
+            addGlass(bw-p.k1,bh+2*p.beadW-p.l1,1,fid);
+          }else{
+            const fw=subNetW;
+            const fh=(!col.hasSash&&col.h.length>1)?calcFixedMultiFh(col,j,p):(col.h[j]-2*p.frameInner-2*p.beadW);
+            addMat('压条',fw,2,fid);addMat('压条',fh,2,fid);
+            addGlass(fw-p.k1,fh+2*p.beadW-p.l1,1,fid);
+          }
+        }
+      }
+      continue;
+    }
+
+    for(let j=0;j<col.h.length;j++){
+      const cells=col.blockSpecs[j]||[],fid=(col.blockFids[j]||[])[0]||0;
+      const c=cells[0]||{dir:col.hDirs[j]||'',raw:''};
+      const isS=!col.hasDoor&&(col.hDirs[j]!==''||col.hVees[j]!==''||hasSym(col.v[j]||'')||c.dir!==''||hasSym(c.raw));
+      if(isS){
+        const sw=netW+p.sashAdd,sh=col.h[j]-hDeduct+p.sashAdd;
+        addMat('扇',sh,2,fid);addMat('扇',sw,2,fid);
+        const bw=sw-2*p.sashProfile,bh=sh-2*p.sashProfile-2*p.beadW;
+        addMat('压条',bw,2,fid);addMat('压条',bh,2,fid);
+        addGlass(bw-p.k1,bh+2*p.beadW-p.l1,1,fid);
+      }else{
+        const fw=netW;let fh;
+        if(!col.hasSash&&col.h.length>1)fh=calcFixedMultiFh(col,j,p);
+        else if(j===0&&col.h.length>1)fh=col.h[0]-p.frameInner-p.mullionInner+p.halfMullion-2*p.beadW;
+        else fh=col.h[j]-2*p.frameInner-2*p.beadW;
         addMat('压条',fw,2,fid);addMat('压条',fh,2,fid);
-        addGlass(fw-p.k1,fh+44-p.l1,1,fid);
+        addGlass(fw-p.k1,fh+2*p.beadW-p.l1,1,fid);
       }
     }
   }
 
-  // 排序：先 fid，同 fid 内按类别，同类别按 seq（先宽后高）
   const catOrder={'框':1,'框(大小头)':2,'门槛':3,'中挺':4,'假中挺':5,'扇':6,'门扇':7,'压条':8};
   materials.sort((a,b)=>{
     const fa=a.fid||0,fb=b.fid||0;
@@ -609,19 +674,20 @@ function drawAll(cols,totalWmm,totalHmm,p){
     curX+=cw;
   }
   for(let ci=0;ci<colMeta.length;ci++){
-    const m=colMeta[ci],col=m.col;let curY=m.y;
-    const segT=parseVBySegment(col.vRaw,col.h.length);
+    const m=colMeta[ci],col=m.col;
+    const leftConn=ci>0&&colMeta[ci-1].col.hasDoor===col.hasDoor&&Math.abs(colMeta[ci-1].col.colHmm-col.colHmm)<1;
+    const rightConn=ci<colMeta.length-1&&colMeta[ci+1].col.hasDoor===col.hasDoor&&Math.abs(colMeta[ci+1].col.colHmm-col.colHmm)<1;
+    const colPadL=leftConn?mw/2:fw,colPadR=rightConn?mw/2:fw;
+    let curY=m.y;
     for(let j=0;j<col.h.length;j++){
       const h=col.h[j]*sc;
-      const cells=parseSubCells(col.w,segT[j]||[],col.hDirs[j]||'',col.hIsDoor[j]);
+      const cells=col.blockSpecs[j]||[];
       const fids=col.blockFids[j]||[];
+      const padTy=(j===0)?fw:mw/2,padBy=(j===col.h.length-1)?fw:mw/2;
       let acc=0;
       for(let k=0;k<cells.length;k++){
         const c=cells[k],cw=c.w*sc,x1=m.x+acc,x2=x1+cw;
-        const padLx=(ci===0&&k===0)?fw:mw/2;
-        const padRx=(ci===colMeta.length-1&&k===cells.length-1)?fw:mw/2;
-        const padTy=(j===0)?fw:mw/2;
-        const padBy=(j===col.h.length-1)?fw:mw/2;
+        const padLx=(k===0)?colPadL:mw/2,padRx=(k===cells.length-1)?colPadR:mw/2;
         const pL=x1+padLx,pR=x2-padRx,pT=curY+padTy,pB=curY+h-padBy;
         if(pR-pL>4&&pB-pT>4){
           arr.push(`<rect x="${pL}" y="${pT}" width="${pR-pL}" height="${pB-pT}" fill="#dceeff" stroke="#000"/>`);
@@ -644,16 +710,21 @@ function drawAll(cols,totalWmm,totalHmm,p){
           }
           if(!p.hideNum)arr.push(tx(pR-18,pT+12,'F'+(fids[k]||0),10,1));
         }
-        if(k>0)arr.push(ln(x1,curY+(j===0?fw:mw/2),x1,curY+h-(j===col.h.length-1?fw:mw/2),2));
+        if(k>0)arr.push(ln(x1,curY+padTy,x1,curY+h-padBy,2));
         acc+=cw;
       }
       curY+=h;
       if(j>0)arr.push(ln(m.x,curY,m.x+m.w,curY,2));
     }
-    arr.push(ln(m.x,m.y,m.x,m.y+m.h,2.5));
-    arr.push(ln(m.x+m.w,m.y,m.x+m.w,m.y+m.h,2.5));
-    arr.push(ln(m.x,m.y,m.x+m.w,m.y,2.5));
-    arr.push(ln(m.x,m.y+m.h,m.x+m.w,m.y+m.h,2.5));
+  }
+  // 按框组画完整外框（同组共享中挺，独立组各自闭合）
+  let gs=0;
+  while(gs<colMeta.length){
+    let ge=gs;
+    while(ge+1<colMeta.length&&colMeta[ge+1].col.hasDoor===colMeta[gs].col.hasDoor&&Math.abs(colMeta[ge+1].col.colHmm-colMeta[gs].col.colHmm)<1)ge++;
+    const gx=colMeta[gs].x,gy=colMeta[gs].y,gw=(colMeta[ge].x+colMeta[ge].w)-gx,gh=colMeta[gs].h;
+    arr.push(`<rect x="${gx}" y="${gy}" width="${gw}" height="${gh}" fill="none" stroke="#000" stroke-width="2.5"/>`);
+    gs=ge+1;
   }
   const dimX1=startX-35,dimX2=startX-70;
   arr.push(ln(dimX1,startY,dimX1,startY+totalH,1));

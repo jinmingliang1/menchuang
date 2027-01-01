@@ -51,7 +51,6 @@ th{background:#f3f4f6;font-weight:600;font-size:12px;color:#374151}
 #matBox table,#glassBox table{min-width:360px}
 .empty{text-align:center;color:#9ca3af;padding:40px 20px;font-size:14px}
 .empty .big{font-size:40px;margin-bottom:8px}
-.sec-title{font-size:12px;color:#9ca3af;margin:14px 0 6px;padding-left:2px}
 .sheet-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid #cfd8e3;border-radius:10px;background:#fff;margin-top:8px}
 .sheet{border-collapse:collapse;width:100%;min-width:420px;font-size:13px}
 .sheet th{background:#e9eef5;border:1px solid #cfd8e3;padding:6px 4px;font-weight:700;color:#334155;font-size:12px}
@@ -150,7 +149,7 @@ th{background:#f3f4f6;font-weight:600;font-size:12px;color:#374151}
   <input type="checkbox" id="p_mergeFrame"> 同高合并整框（共用竖中挺，门窗一框）
 </label>
 </div>
-<div class="hint">不勾选＝原来的组合窗/门分开算；勾选＝同高多列合成一个大外框，列间共用竖中挺，门宽按中间列净宽，中挺/门槛按「中挺加量」搭接。</div>
+<div class="hint">不勾选＝原来的组合窗/门分开算；勾选＝同高门窗混排合成一个大外框，列间共用竖中挺；纯窗组仍按原窗方式算。</div>
 </div>
 </div>
 
@@ -232,18 +231,46 @@ function switchTabByName(name){
   window.scrollTo(0,0);
 }
 document.querySelectorAll('.tabs button').forEach(btn=>btn.addEventListener('click',()=>switchTabByName(btn.dataset.tab)));
-function P(){const g=id=>parseFloat(document.getElementById(id).value)||0;return{
-frameMm:g('p_frameMm'),mullionMm:g('p_mullionMm'),sashMm:g('p_sashMm'),doorSashMm:g('p_doorSashMm'),
-beadW:g('p_beadW'),frameInner:g('p_frameInner'),mullionInner:g('p_mullionInner'),midAdd:g('p_midAdd'),
-sashProfile:g('p_sashProfile'),sashAdd:g('p_sashAdd'),sashWDeduct:g('p_sashWDeduct'),sashHDeduct:g('p_sashWDeduct'),doorDeduct:g('p_doorDeduct'),
-threshold:g('p_threshold'),halfMullion:g('p_halfMullion'),k1:g('p_k1'),l1:g('p_l1'),
-scale:g('p_scale')||0.1,hideNum:document.getElementById('p_hideNum').checked,bottomAlign:document.getElementById('p_bottomAlign').checked,
-mergeFrame:document.getElementById('p_mergeFrame').checked};}
+
+function P(){
+  const g=id=>parseFloat(document.getElementById(id).value)||0;
+  return{
+    frameMm:g('p_frameMm'),mullionMm:g('p_mullionMm'),sashMm:g('p_sashMm'),doorSashMm:g('p_doorSashMm'),
+    beadW:g('p_beadW'),frameInner:g('p_frameInner'),mullionInner:g('p_mullionInner'),midAdd:g('p_midAdd'),
+    sashProfile:g('p_sashProfile'),sashAdd:g('p_sashAdd'),sashWDeduct:g('p_sashWDeduct'),sashHDeduct:g('p_sashWDeduct'),doorDeduct:g('p_doorDeduct'),
+    threshold:g('p_threshold'),halfMullion:g('p_halfMullion'),k1:g('p_k1'),l1:g('p_l1'),
+    scale:g('p_scale')||0.1,hideNum:document.getElementById('p_hideNum').checked,bottomAlign:document.getElementById('p_bottomAlign').checked,
+    mergeFrame:document.getElementById('p_mergeFrame').checked
+  };
+}
+
 let colsData=[];
 function addCol(w='',h='',v=''){colsData.push({w,h,v});renderColInputs();}
-function renderColInputs(){const box=document.getElementById('colList');if(!colsData.length){box.innerHTML='<div class="empty" style="padding:20px">还没有列，点下方加一列</div>';return;}box.innerHTML=colsData.map((c,i)=>`<div class="col-item"><span class="num">第 ${i+1} 列</span><button class="col-del" onclick="delCol(${i})">✕</button><div class="field"><label>宽度 (mm)</label><input type="text" value="${c.w}" oninput="colsData[${i}].w=this.value"></div><div class="field"><label>高度分段</label><input type="text" value="${c.h}" oninput="colsData[${i}].h=this.value"></div><div class="field"><label>竖挺/开启</label><input type="text" value="${c.v}" oninput="colsData[${i}].v=this.value"></div></div>`).join('');}
+function renderColInputs(){
+  const box=document.getElementById('colList');
+  if(!colsData.length){box.innerHTML='<div class="empty" style="padding:20px">还没有列，点下方加一列</div>';return;}
+  box.innerHTML=colsData.map((c,i)=>`
+    <div class="col-item">
+      <span class="num">第 ${i+1} 列</span>
+      <button class="col-del" onclick="delCol(${i})">✕</button>
+      <div class="field"><label>宽度 (mm)</label><input type="text" value="${c.w}" oninput="colsData[${i}].w=this.value"></div>
+      <div class="field"><label>高度分段</label><input type="text" value="${c.h}" oninput="colsData[${i}].h=this.value"></div>
+      <div class="field"><label>竖挺/开启</label><input type="text" value="${c.v}" oninput="colsData[${i}].v=this.value"></div>
+    </div>`).join('');
+}
 function delCol(i){colsData.splice(i,1);renderColInputs();}
-function loadDemo(){colsData=[{w:'630',h:'500 1200<',v:''},{w:'1330',h:'500,1200>',v:''},{w:'1600',h:'500 2100',v:'0, 800<m 800>m'},{w:'620',h:'500 1500>',v:''}];renderColInputs();switchTabByName('draw');run();}
+function loadDemo(){
+  colsData=[
+    {w:'630',h:'500 1200<',v:''},
+    {w:'1330',h:'500,1200>',v:''},
+    {w:'1600',h:'500 2100',v:'0, 800<m 800>m'},
+    {w:'620',h:'500 1500>',v:''}
+  ];
+  renderColInputs();
+  switchTabByName('draw');
+  run();
+}
+
 function baseSpec(s){if(!s)return'';const str=String(s);for(const sep of['|','｜',':','：','#']){const p=str.indexOf(sep);if(p>-1)return str.substring(0,p);}return str;}
 function parseNum(s){if(!s)return 0;return parseFloat(baseSpec(s).replace(/[^0-9.]/g,''))||0;}
 function isDoorSpec(s){if(!s)return false;return /[门mMdD]/.test(baseSpec(s));}
@@ -312,6 +339,7 @@ function calcFixedMultiFh(col,j,p){
   const remainNetH=col.colHmm-2*p.frameInner-(n-1)*p.mullionInner-brightNetH;
   return remainNetH/(n-1)-2*p.beadW;
 }
+
 function run(){
   if(!colsData.length){alert('请先在「尺寸」页添加列');return;}
   const p=P(),cols=[];let totalWmm=0,maxColHmm=0;
@@ -325,6 +353,7 @@ function run(){
     totalWmm+=wVal;
   }
   if(!cols.length||maxColHmm<=0){alert('请至少填一列有效的宽度和高度');return;}
+
   for(const col of cols){
     const segT=parseVBySegment(col.vRaw,col.h.length);
     for(let j=0;j<col.h.length;j++){
@@ -343,15 +372,17 @@ function run(){
   }
   assignFids(cols);
 
-  // 分组
+  // 分组：仅“同高+有门+有窗”且勾选合并整框才按混合整框
   let gStart=0;
   while(gStart<cols.length){
     let gEnd=gStart+1;
     while(gEnd<cols.length&&Math.abs(cols[gEnd].colHmm-cols[gStart].colHmm)<1&&(p.mergeFrame||cols[gEnd].hasDoor===cols[gStart].hasDoor))gEnd++;
     const gCols=cols.slice(gStart,gEnd),gSize=gCols.length;
-    const hasD=gCols.some(c=>c.hasDoor), hasW=gCols.some(c=>!c.hasDoor);
+    let hasD=false,hasW=false;
+    for(const c of gCols){if(c.hasDoor)hasD=true;else hasW=true;}
     const isMergedMixed=p.mergeFrame&&gSize>1&&hasD&&hasW;
     for(const c of gCols){c.grpSize=gSize;c.grpNetW=0;c.mergeGroup=isMergedMixed;}
+
     if(isMergedMixed){
       const totalNetW=gCols.reduce((s,c)=>s+c.w,0)-2*p.frameInner-Math.max(0,gSize-1)*(2*p.halfMullion);
       const doorSum=gCols.filter(c=>c.hasDoor).reduce((s,c)=>s+c.w,0);
@@ -406,7 +437,10 @@ function run(){
   while(gi<cols.length){
     let grpW=cols[gi].w;const grpH=cols[gi].colHmm;let j=gi+1;
     while(j<cols.length&&Math.abs(cols[j].colHmm-grpH)<1&&(p.mergeFrame||cols[j].hasDoor===cols[gi].hasDoor)){grpW+=cols[j].w;j++;}
-    const isMerged=cols[gi].mergeGroup;
+    const gSize=j-gi;
+    let hasD=false,hasW=false;
+    for(let k=gi;k<j;k++){if(cols[k].hasDoor)hasD=true;else hasW=true;}
+    const isMerged=p.mergeFrame&&gSize>1&&hasD&&hasW;
     const allDoor=cols.slice(gi,j).every(c=>c.hasDoor);
     const boxFid=(cols[gi].blockFids[0]||[])[0]||0;
     if(isMerged){
@@ -426,10 +460,13 @@ function run(){
 
   // 竖中挺
   for(let i=0;i<cols.length-1;i++){
-    const same=p.mergeFrame?Math.abs(cols[i].colHmm-cols[i+1].colHmm)<1:(cols[i].hasDoor===cols[i+1].hasDoor&&Math.abs(cols[i].colHmm-cols[i+1].colHmm)<1);
-    if(same){
+    const sameH=Math.abs(cols[i].colHmm-cols[i+1].colHmm)<1;
+    const sameType=p.mergeFrame?true:(cols[i].hasDoor===cols[i+1].hasDoor);
+    if(sameH&&sameType){
       const midFid=(cols[i].blockFids[0]||[])[0]||0;
-      const len=p.mergeFrame?(cols[i].colHmm-2*(p.frameInner-p.halfMullion)+p.midAdd):(cols[i].colHmm-2*p.frameInner+p.midAdd);
+      let len;
+      if(cols[i].mergeGroup&&cols[i+1].mergeGroup)len=cols[i].colHmm-2*(p.frameInner-p.halfMullion)+p.midAdd;
+      else len=cols[i].colHmm-2*p.frameInner+p.midAdd;
       addMat('中挺',len,1,midFid);
     }
   }
@@ -438,7 +475,6 @@ function run(){
   for(const col of cols){
     const netW=col.grpNetW>0?col.grpNetW:(col.w-2*p.frameInner);
     const hDeduct=col.h.length===1?2*p.frameInner:p.frameInner+p.halfMullion;
-    const f0=(col.blockFids[0]||[])[0]||0;
 
     // 横中挺
     for(let j=1;j<col.h.length;j++){
@@ -557,6 +593,7 @@ function run(){
       continue;
     }
 
+    // 普通窗列
     for(let j=0;j<col.h.length;j++){
       const cells=col.blockSpecs[j]||[],fid=(col.blockFids[j]||[])[0]||0;
       const c=cells[0]||{dir:col.hDirs[j]||'',raw:''};
@@ -574,10 +611,12 @@ function run(){
         else fh=col.h[j]-2*p.frameInner-2*p.beadW;
         addMat('压条',fw,2,fid);addMat('压条',fh,2,fid);
         addGlass(fw-p.k1,fh+2*p.beadW-p.l1,1,fid);
-        if(col.mergeGroup&&!col.hasDoor&&j===col.h.length-1){
-          addMat('框(大小头)',Math.round(col.grpNetW+p.mullionInner/2+p.beadW),1,fid);
-        }
       }
+    }
+    // 混合整框两侧固定列底部大小头，只加一次，且用最后一格编号
+    if(col.mergeGroup&&!col.hasDoor){
+      const lastFid=(col.blockFids[col.h.length-1]||[])[0]||0;
+      addMat('框(大小头)',Math.round(col.grpNetW+p.mullionInner/2+p.beadW),1,lastFid);
     }
   }
 
@@ -602,6 +641,7 @@ function run(){
   if(costComputed)calcCost();
   switchTabByName('draw');
 }
+
 function fidLabel(fids){if(!fids||!fids.length)return'';return [...new Set(fids)].sort((a,b)=>a-b).map(f=>'F'+f).join(',');}
 function renderMatTable(materials){
   if(!materials.length){document.getElementById('matBox').innerHTML='<div class="empty">无数据</div>';return;}
@@ -936,6 +976,7 @@ function drawAll(cols,totalWmm,totalHmm,p){
   arr.push(`<text x="${W-80}" y="20" font-size="12" font-family="Arial" font-weight="bold" text-anchor="middle" fill="#2563eb">${label}</text>`);
   document.getElementById('svgBox').innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="100%" height="100%" fill="#fff"/>${arr.join('')}</svg>`;
 }
+
 renderColInputs();
 optAddRaw(6000);optAddRaw(6400);optAddPart("框","",1);
 renderWeightInputs();

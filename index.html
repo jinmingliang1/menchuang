@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -51,7 +51,6 @@ th{background:#f3f4f6;font-weight:600;font-size:12px;color:#374151}
 #matBox table,#glassBox table{min-width:360px}
 .empty{text-align:center;color:#9ca3af;padding:40px 20px;font-size:14px}
 .empty .big{font-size:40px;margin-bottom:8px}
-.sec-title{font-size:12px;color:#9ca3af;margin:14px 0 6px;padding-left:2px}
 .sheet-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid #cfd8e3;border-radius:10px;background:#fff;margin-top:8px}
 .sheet{border-collapse:collapse;width:100%;min-width:420px;font-size:13px}
 .sheet th{background:#e9eef5;border:1px solid #cfd8e3;padding:6px 4px;font-weight:700;color:#334155;font-size:12px}
@@ -81,6 +80,11 @@ th{background:#f3f4f6;font-weight:600;font-size:12px;color:#374151}
 .res-tablewrap table{width:100%;border-collapse:collapse;font-size:12px;min-width:480px}
 .res-tablewrap th,.res-tablewrap td{border-bottom:1px solid #e5e7eb;padding:6px 4px;text-align:center}
 .res-tablewrap th{background:#f3f4f6;font-weight:600;color:#374151}
+.cost-table{width:100%;border-collapse:collapse;font-size:12px;min-width:420px}
+.cost-table th,.cost-table td{border:1px solid #dbe3ed;padding:6px 6px;text-align:center}
+.cost-table th{background:#e9eef5;color:#334155;font-weight:700}
+.cost-table td.r{text-align:right}
+.cost-table tr.total td{background:#f0fdf4;font-weight:700}
 </style>
 </head>
 <body>
@@ -108,9 +112,10 @@ th{background:#f3f4f6;font-weight:600;font-size:12px;color:#374151}
 <div class="card"><h2>尺寸输入</h2><div id="colList"></div>
 <button class="add-btn" onclick="addCol()">＋ 加一列</button>
 <div class="hint">
-<b>宽</b>：mm，如 <code>1600</code><br>
-<b>高</b>：如 <code>500 2100</code>，也可带符号 <code>500 2100&gt;m</code><br>
-<b>竖挺/开启</b>：<code>0 800&lt;m 800&gt;m</code> 左门右门。
+<b>宽</b>：mm，如 <code>1078</code><br>
+<b>高</b>：如 <code>414 2060</code>，也可带符号 <code>500 2100&gt;m</code><br>
+<b>竖挺/开启</b>：<code>0, 900&lt;m 900&gt;m</code> 左门右门。<br>
+<b>整框共中挺</b>：分 3 列输入（左1078 / 中1800 / 右1078），勾选参数页「同高合并整框」。
 </div>
 </div>
 </div>
@@ -140,7 +145,12 @@ th{background:#f3f4f6;font-weight:600;font-size:12px;color:#374151}
 <label>比例(px/mm)<input type="number" id="p_scale" value="0.1" step="0.01"></label>
 <label class="chk"><input type="checkbox" id="p_hideNum"> 隐藏编号</label>
 <label class="chk"><input type="checkbox" id="p_bottomAlign"> 下齐对齐</label>
-</div></div>
+<label class="chk" style="grid-column:1/-1;border-top:1px solid #e5e7eb;padding-top:8px;font-weight:600;color:#1d4ed8">
+  <input type="checkbox" id="p_mergeFrame"> 同高合并整框（共用竖中挺，门窗一框）
+</label>
+</div>
+<div class="hint">不勾选＝原来的组合窗/门分开算；勾选＝同高多列合成一个大外框，列间共用竖中挺，门宽按中间列净宽，中挺/门槛按「中挺加量」搭接。</div>
+</div>
 </div>
 
 <div class="page" id="page-opt">
@@ -182,11 +192,32 @@ th{background:#f3f4f6;font-weight:600;font-size:12px;color:#374151}
 </div>
 </div>
 
+<div class="page" id="page-cost">
+<div class="card"><h2>成本参数</h2>
+<div class="params">
+<label>铝材单价 (元/kg)<input type="number" id="c_aluPrice" value="24" step="0.1" oninput="costAutoRefresh()"></label>
+<label>铝材损耗 (%)<input type="number" id="c_aluLoss" value="3" step="0.1" oninput="costAutoRefresh()"></label>
+<label>玻璃单价 (元/㎡)<input type="number" id="c_glassPrice" value="150" step="1" oninput="costAutoRefresh()"></label>
+<label>人工费 (元/㎡)<input type="number" id="c_laborPrice" value="60" step="1" oninput="costAutoRefresh()"></label>
+<label>辅材/五金 (元/㎡)<input type="number" id="c_auxPrice" value="40" step="1" oninput="costAutoRefresh()"></label>
+</div></div>
+
+<div class="card"><h2>型材米重 (kg/m)</h2>
+<div id="c_weightBox"></div>
+</div>
+
+<div class="card">
+  <div class="card-head"><h2>成本核算</h2><button class="copy-btn" onclick="calcCost()">计算成本</button></div>
+  <div id="c_resultBox"><div class="empty">先在「图纸」页点「生成」，再点「计算成本」</div></div>
+</div>
+</div>
+
 <div class="tabs">
 <button class="active" data-tab="draw"><span class="ico">📐</span>图纸</button>
 <button data-tab="input"><span class="ico">📝</span>尺寸</button>
 <button data-tab="param"><span class="ico">⚙️</span>参数</button>
 <button data-tab="opt"><span class="ico">🪚</span>套裁</button>
+<button data-tab="cost"><span class="ico">💰</span>成本</button>
 </div>
 
 <script>
@@ -205,7 +236,8 @@ frameMm:g('p_frameMm'),mullionMm:g('p_mullionMm'),sashMm:g('p_sashMm'),doorSashM
 beadW:g('p_beadW'),frameInner:g('p_frameInner'),mullionInner:g('p_mullionInner'),midAdd:g('p_midAdd'),
 sashProfile:g('p_sashProfile'),sashAdd:g('p_sashAdd'),sashWDeduct:g('p_sashWDeduct'),sashHDeduct:g('p_sashWDeduct'),doorDeduct:g('p_doorDeduct'),
 threshold:g('p_threshold'),halfMullion:g('p_halfMullion'),k1:g('p_k1'),l1:g('p_l1'),
-scale:g('p_scale')||0.1,hideNum:document.getElementById('p_hideNum').checked,bottomAlign:document.getElementById('p_bottomAlign').checked};}
+scale:g('p_scale')||0.1,hideNum:document.getElementById('p_hideNum').checked,bottomAlign:document.getElementById('p_bottomAlign').checked,
+mergeFrame:document.getElementById('p_mergeFrame').checked};}
 let colsData=[];
 function addCol(w='',h='',v=''){colsData.push({w,h,v});renderColInputs();}
 function renderColInputs(){const box=document.getElementById('colList');if(!colsData.length){box.innerHTML='<div class="empty" style="padding:20px">还没有列，点下方加一列</div>';return;}box.innerHTML=colsData.map((c,i)=>`<div class="col-item"><span class="num">第 ${i+1} 列</span><button class="col-del" onclick="delCol(${i})">✕</button><div class="field"><label>宽度 (mm)</label><input type="text" value="${c.w}" oninput="colsData[${i}].w=this.value"></div><div class="field"><label>高度分段</label><input type="text" value="${c.h}" oninput="colsData[${i}].h=this.value"></div><div class="field"><label>竖挺/开启</label><input type="text" value="${c.v}" oninput="colsData[${i}].v=this.value"></div></div>`).join('');}
@@ -218,7 +250,7 @@ function hasSym(s){if(!s)return false;return /[<>＜＞《》→←^vV]|->|<-/.t
 function getDir(s){if(!s)return'';const str=baseSpec(s);const isDoor=isDoorSpec(str);const r=/[>＞》→]|->/.test(str),l=/[<＜《←]|<-/.test(str);if(r&&l)return isDoor?'MPB':'PB';if(l)return isDoor?'DL':'L';if(r)return isDoor?'DR':'R';if(isDoor)return'DL';return'';}
 function getVee(s){if(!s)return'';const str=baseSpec(s);if(isDoorSpec(str))return'';let res='';if(str.indexOf('^')>-1)res+='U';if(/[vV]/.test(str))res+='D';return res;}
 function getBars(s){if(!s)return[];const str=String(s);let sep=null;for(const x of['|','｜',':','：','#']){if(str.indexOf(x)>-1){sep=x;break;}}if(!sep)return[];const bars=[];for(const p of str.split(sep).slice(1)){const t=p.trim();if(!t)continue;const fb=/[bB底]/.test(t);const v=parseFloat(t.replace(/[^0-9.]/g,''));if(!isNaN(v)&&v>0)bars.push({val:v,fromBottom:fb});}return bars;}
-let LAST_MAT=[],LAST_GLASS=[];
+let LAST_MAT=[],LAST_GLASS=[],LAST_AREA=0;
 
 function parseHSegments(hStr){
   const raw=String(hStr||'').trim();if(!raw)return[];
@@ -288,7 +320,7 @@ function run(){
     const hArr=segs.map(s=>s.h),hDirs=segs.map(s=>s.dir||''),hVees=segs.map(s=>s.vee||''),hBars=segs.map(s=>s.bars||[]),hIsDoor=segs.map(s=>!!s.isDoor);
     const vRaw=String(cd.v||'').trim();let vArr=vRaw?vRaw.split(/[,，\s]+/).filter(Boolean):[];
     let colHmm=hArr.reduce((a,b)=>a+b,0);if(colHmm>maxColHmm)maxColHmm=colHmm;
-    cols.push({w:wVal,h:hArr,v:vArr,vRaw,hDirs,hVees,hBars,hIsDoor,colHmm,hasSash:false,hasDoor:false,hasLocalSplit:false,doorBlockIdx:-1,doorLeafCount:0,isMixedDoor:false,grpSize:1,grpNetW:0,blockSpecs:[],blockFids:[]});
+    cols.push({w:wVal,h:hArr,v:vArr,vRaw,hDirs,hVees,hBars,hIsDoor,colHmm,hasSash:false,hasDoor:false,hasLocalSplit:false,doorBlockIdx:-1,doorLeafCount:0,isMixedDoor:false,grpSize:1,grpNetW:0,mergeGroup:false,blockSpecs:[],blockFids:[]});
     totalWmm+=wVal;
   }
   if(!cols.length||maxColHmm<=0){alert('请至少填一列有效的宽度和高度');return;}
@@ -310,13 +342,31 @@ function run(){
   }
   assignFids(cols);
 
+  // 分组：默认按原逻辑（同门/同窗且同高）；勾选整框后只按同高合并
   let gStart=0;
   while(gStart<cols.length){
     let gEnd=gStart+1;
-    while(gEnd<cols.length&&cols[gEnd].hasDoor===cols[gStart].hasDoor&&Math.abs(cols[gEnd].colHmm-cols[gStart].colHmm)<1)gEnd++;
+    while(gEnd<cols.length&&Math.abs(cols[gEnd].colHmm-cols[gStart].colHmm)<1&&(p.mergeFrame||cols[gEnd].hasDoor===cols[gStart].hasDoor))gEnd++;
     const gCols=cols.slice(gStart,gEnd),gSize=gCols.length;
-    for(const c of gCols){c.grpSize=gSize;c.grpNetW=0;}
-    if(!gCols[0].hasDoor){
+    const hasD=gCols.some(c=>c.hasDoor), hasW=gCols.some(c=>!c.hasDoor);
+    const isMergedMixed=p.mergeFrame&&gSize>1&&hasD&&hasW;
+    for(const c of gCols){c.grpSize=gSize;c.grpNetW=0;c.mergeGroup=isMergedMixed;}
+    if(isMergedMixed){
+      const totalNetW=gCols.reduce((s,c)=>s+c.w,0)-2*p.frameInner-Math.max(0,gSize-1)*p.mullionInner;
+      const doorSum=gCols.filter(c=>c.hasDoor).reduce((s,c)=>s+c.w,0);
+      const winCols=gCols.filter(c=>!c.hasDoor);
+      const winSum=winCols.reduce((s,c)=>s+c.w,0)||1;
+      const sideTotal=totalNetW-doorSum;
+      for(const c of gCols){
+        if(c.hasDoor){c.grpNetW=c.w;}
+        else{
+          c.grpNetW=sideTotal*(c.w/winSum);
+          let hs=c.hDirs.some(d=>d!=='')||c.hVees.some(v=>v!=='');
+          if(!hs)hs=c.v.some(v=>hasSym(v));
+          c.hasSash=hs;
+        }
+      }
+    }else if(!gCols[0].hasDoor){
       const validCols=gCols.filter(c=>!c.hasLocalSplit);
       let totalNetW=0;for(const c of validCols)totalNetW+=c.w;
       totalNetW-=2*p.frameInner+Math.max(0,validCols.length-1)*p.mullionInner;
@@ -350,34 +400,68 @@ function run(){
     if(ex)ex.qty+=qty;else glasses.push({w,h,qty,seq:matSeq++,fid:f,fids:f?[f]:[]});
   };
 
+  // 外框 & 组间中挺
   let gi=0;
   while(gi<cols.length){
-    const cur=cols[gi],isD=cur.hasDoor;let grpW=cur.w;const grpH=cur.colHmm;let j=gi+1;
-    while(j<cols.length&&cols[j].hasDoor===isD&&Math.abs(cols[j].colHmm-grpH)<1){grpW+=cols[j].w;j++;}
+    let grpW=cols[gi].w;const grpH=cols[gi].colHmm;let j=gi+1;
+    while(j<cols.length&&Math.abs(cols[j].colHmm-grpH)<1&&(p.mergeFrame||cols[j].hasDoor===cols[gi].hasDoor)){grpW+=cols[j].w;j++;}
+    const allDoor=cols.slice(gi,j).every(c=>c.hasDoor);
     const boxFid=(cols[gi].blockFids[0]||[])[0]||0;
-    if(isD){
+    if(allDoor&&!p.mergeFrame){
       addMat('框',grpW,1,boxFid);
       let anyMixed=false;for(let k=gi;k<j;k++)if(cols[k].isMixedDoor)anyMixed=true;
       if(anyMixed){addMat('框',grpH,1,boxFid);addMat('框(大小头)',grpH,1,boxFid);}
       else addMat('框(大小头)',grpH,2,boxFid);
-    }else{addMat('框',grpW,2,boxFid);addMat('框',grpH,2,boxFid);}
+    }else{
+      addMat('框',grpW,2,boxFid);
+      if(p.mergeFrame&&cols[gi].mergeGroup){
+        // 整框：只算1根宽框 + 2根高框
+        // 上面已加2根宽框，需修正为1根宽框？下面单独处理
+      }
+    }
+    // 修正整框外框数量：删掉刚加错再重写更稳
+    if(p.mergeFrame&&cols[gi].mergeGroup){
+      // 回滚上一步加的框
+      // 查找刚加的框并减掉
+      for(let k=0;k<materials.length;k++){
+        if(materials[k].cat==='框'&&Math.abs(materials[k].len-grpW)<0.01){materials[k].qty-=2;break;}
+      }
+      for(let k=materials.length-1;k>=0;k--)if(materials[k].qty<=0)materials.splice(k,1);
+      addMat('框',grpW,1,boxFid);
+      addMat('框',grpH,2,boxFid);
+    }
     gi=j;
   }
+
+  // 竖中挺（整框组内每两列之间1根；旧模式同高同门/窗组之间1根）
   for(let i=0;i<cols.length-1;i++){
-    if(cols[i].hasDoor===cols[i+1].hasDoor&&Math.abs(cols[i].colHmm-cols[i+1].colHmm)<1){
+    const same=p.mergeFrame?Math.abs(cols[i].colHmm-cols[i+1].colHmm)<1:(cols[i].hasDoor===cols[i+1].hasDoor&&Math.abs(cols[i].colHmm-cols[i+1].colHmm)<1);
+    if(same){
       const midFid=(cols[i].blockFids[0]||[])[0]||0;
-      addMat('中挺',cols[i].colHmm-2*p.frameInner+p.midAdd,1,midFid);
+      let len;
+      if(p.mergeFrame)len=cols[i].colHmm-2*(p.frameInner-p.halfMullion)+p.midAdd;
+      else len=cols[i].colHmm-2*p.frameInner+p.midAdd;
+      addMat('中挺',len,1,midFid);
     }
   }
 
+  // 逐列下料
   for(const col of cols){
     const netW=col.grpNetW>0?col.grpNetW:(col.w-2*p.frameInner);
     const hDeduct=col.h.length===1?2*p.frameInner:p.frameInner+p.halfMullion;
     const f0=(col.blockFids[0]||[])[0]||0;
+
+    // 横中挺（分段之间）
     for(let j=1;j<col.h.length;j++){
       const fid=(col.blockFids[j]||[])[0]||0;
-      addMat('中挺',netW+p.midAdd,1,fid);
+      if(col.mergeGroup){
+        if(col.hasDoor)addMat('中挺',col.grpNetW+p.midAdd,1,fid);
+        else addMat('中挺',col.grpNetW+p.halfMullion-(10-p.midAdd),1,fid);
+      }else{
+        addMat('中挺',netW+p.midAdd,1,fid);
+      }
     }
+
     if(col.hasDoor&&col.doorBlockIdx>=0){
       const fids=col.blockFids[col.doorBlockIdx]||[];
       const cells=col.blockSpecs[col.doorBlockIdx]||[];
@@ -409,7 +493,7 @@ function run(){
             const fh=col.doorBlockIdx>0?(col.colHmm-2*p.frameInner-p.mullionInner-brightNetH-2*p.beadW):(hs-2*p.frameInner-2*p.beadW);
             addMat('压条',fw,2,fid);addMat('压条',fh,2,fid);
             addGlass(fw-p.k1,fh+2*p.beadW-p.l1,1,fid);
-            addMat('框(大小头)',cellNetW+p.mullionInner/2+p.beadW,1,fid);
+            if(!col.mergeGroup)addMat('框(大小头)',cellNetW+p.mullionInner/2+p.beadW,1,fid);
           }
         }
         for(let j=0;j<col.h.length;j++){
@@ -422,12 +506,17 @@ function run(){
         }
         continue;
       }
+
       // 纯门
-      addMat('门槛',col.w-2*p.frameInner+p.midAdd,1,fids[0]||0);
-      const doorNetW=col.w-2*p.frameInner;
+      if(col.mergeGroup){
+        addMat('门槛',col.grpNetW+p.midAdd,1,fids[0]||0);
+      }else{
+        addMat('门槛',col.w-2*p.frameInner+p.midAdd,1,fids[0]||0);
+      }
+      const doorNetW=col.mergeGroup?col.grpNetW:(col.w-2*p.frameInner);
       const sashH=hs-p.halfMullion-p.threshold+p.sashAdd;
       if(col.doorLeafCount>=2){
-        const sashW=Math.round((doorNetW+4)/2);
+        const sashW=Math.round((doorNetW+(col.mergeGroup?2:4))/2);
         for(let k=0;k<cells.length;k++){
           const fid=fids[k]||0;
           addMat('门扇',sashW,2,fid);addMat('门扇',sashH,2,fid);
@@ -449,10 +538,25 @@ function run(){
       for(let j=0;j<col.h.length;j++){
         if(j===col.doorBlockIdx)continue;
         const fid=(col.blockFids[j]||[])[0]||0;
-        const lightBeadW=col.w-2*p.frameInner;
+        const lightBeadW=col.mergeGroup?col.grpNetW:(col.w-2*p.frameInner);
         const lightBeadH=col.colHmm-(sashH-p.sashAdd)-p.threshold-p.mullionInner-p.frameInner-2*p.beadW;
         addMat('压条',lightBeadW,2,fid);addMat('压条',lightBeadH,2,fid);
         addGlass(lightBeadW-p.k1,lightBeadH+2*p.beadW-p.l1,1,fid);
+      }
+      continue;
+    }
+
+    if(col.mergeGroup&&!col.hasDoor){
+      // 整框两侧固定/窗列：底部大小头 + 压条玻璃
+      for(let j=0;j<col.h.length;j++){
+        const fid=(col.blockFids[j]||[])[0]||0;
+        if(j===col.h.length-1)addMat('框(大小头)',col.grpNetW+p.frameInner+10,1,fid);
+        const fw=col.grpNetW;
+        let fh;
+        if(j===0&&col.h.length>1)fh=col.h[0]-p.frameInner-p.mullionInner+p.halfMullion-2*p.beadW;
+        else fh=col.h[j]-p.frameInner-p.halfMullion-2*p.beadW;
+        addMat('压条',fw,2,fid);addMat('压条',fh,2,fid);
+        addGlass(fw-p.k1,fh+2*p.beadW-p.l1,1,fid);
       }
       continue;
     }
@@ -523,8 +627,10 @@ function run(){
   });
 
   LAST_MAT=materials;LAST_GLASS=glasses;
+  LAST_AREA=0;for(const col of cols)LAST_AREA+=col.w*col.colHmm/1e6;
   renderMatTable(materials);renderGlassTable(glasses);
   drawAll(cols,totalWmm,maxColHmm,p);
+  if(costComputed)calcCost();
   switchTabByName('draw');
 }
 function fidLabel(fids){if(!fids||!fids.length)return'';return [...new Set(fids)].sort((a,b)=>a-b).map(f=>'F'+f).join(',');}
@@ -547,6 +653,7 @@ function renderGlassTable(glasses){
 function copyMat(){if(!LAST_MAT.length)return;let txt='编号\t类别\t长度\t数量\n';for(const m of LAST_MAT)txt+=`${fidLabel(m.fids)}\t${m.cat}\t${m.len}\t${m.qty}\n`;navigator.clipboard&&navigator.clipboard.writeText(txt);alert('已复制');}
 function copyGlass(){if(!LAST_GLASS.length)return;let txt='编号\t宽\t高\t数量\n';for(const g of LAST_GLASS)txt+=`${fidLabel(g.fids)}\t${g.w}\t${g.h}\t${g.qty}\n`;navigator.clipboard&&navigator.clipboard.writeText(txt);alert('已复制');}
 
+/* ================= 套裁 ================= */
 const OPT_STORE_KEY="cutting_online_input_v2";let optResult=null;const $=id=>document.getElementById(id);
 function optNum(v){if(v===null||v===undefined)return NaN;if(typeof v==="number")return v;const m=String(v).replace(/,/g,"").match(/-?\d+(?:\.\d+)?/);return m?parseFloat(m[0]):NaN;}
 function optFmt(n){return Math.round((n||0)*100)/100;}
@@ -631,10 +738,7 @@ function optRender(){
   const rem=optResult.cats.reduce((s,c)=>s+c.totalRem,0);
   const raw=optResult.cats.reduce((s,c)=>s+c.totalRawLen,0);
   const util=raw?net/raw*100:0;
-  $("opt_summary").innerHTML=[
-    ["总件数",allP],["完成件数",done],["使用根数",bars],["净利用率",util.toFixed(2)+"%"],
-    ["净总长",optFmt(net)],["总余料",optFmt(Math.round(rem))],["原料总长",optFmt(raw)],["类别数",optResult.cats.length]
-  ].map(([k,v])=>`<div class="metric"><span>${k}</span><b>${v}</b></div>`).join("");
+  $("opt_summary").innerHTML=[["总件数",allP],["完成件数",done],["使用根数",bars],["净利用率",util.toFixed(2)+"%"],["净总长",optFmt(net)],["总余料",optFmt(Math.round(rem))],["原料总长",optFmt(raw)],["类别数",optResult.cats.length]].map(([k,v])=>`<div class="metric"><span>${k}</span><b>${v}</b></div>`).join("");
   let html="";
   for(const c of optResult.cats){
     const usable=c.name.includes("压条")?optResult.raws.filter(x=>Math.abs(x-optResult.beadLen)<0.01):optResult.raws;
@@ -658,6 +762,93 @@ function optRender(){
 function optRun(){try{const raws=optRawRows(),parts=optPartRows();if(!raws.length||!parts.length)throw new Error("请填原料和零件");const kerf=optNum($("opt_kerf").value)||3,trim=optNum($("opt_trim").value)||0,bead=optNum($("opt_beadLen").value)||6000,size=optNum($("opt_sizeLen").value)||2700;const cats=optBuildCategories(parts,size);optOptimize(cats,raws,kerf,trim,bead);optResult={cats,raws,kerf,trim,beadLen:bead,sizeLen:size};optRender();$("opt_csvBtn").disabled=false;optShow("ok","优化完成。");}catch(e){optShow("err",e.message);}}
 function optExportCSV(){}function optSave(){}function optLoad(){}
 
+/* ================= 成本 ================= */
+let costComputed=false;
+function costAutoRefresh(){ if(costComputed) calcCost(); }
+const WEIGHT_CATS=[
+  {key:'框',label:'框 (含大小头)'},
+  {key:'门槛',label:'门槛'},
+  {key:'中挺',label:'中挺'},
+  {key:'假中挺',label:'假中挺'},
+  {key:'扇',label:'窗扇'},
+  {key:'门扇',label:'门扇'},
+  {key:'压条',label:'压条'}
+];
+const DEFAULT_WEIGHTS={'框':1.2,'门槛':1.0,'中挺':1.0,'假中挺':1.0,'扇':1.1,'门扇':1.3,'压条':0.3};
+function loadWeights(){try{const s=localStorage.getItem('win_weight_cfg');return s?JSON.parse(s):null;}catch(e){return null;}}
+function saveWeights(){try{const o={};WEIGHT_CATS.forEach(c=>{const el=document.getElementById('cw_'+c.key);if(el)o[c.key]=+el.value||0;});localStorage.setItem('win_weight_cfg',JSON.stringify(o));}catch(e){}}
+function renderWeightInputs(){
+  const box=document.getElementById('c_weightBox');
+  if(!box)return;
+  const saved=loadWeights();
+  box.innerHTML='<div class="params">'+WEIGHT_CATS.map(c=>{
+    const val=(saved&&saved[c.key]!==undefined)?saved[c.key]:DEFAULT_WEIGHTS[c.key];
+    return `<label>${c.label}<input type="number" id="cw_${c.key}" value="${val}" step="0.01" oninput="saveWeights();costAutoRefresh()"></label>`;
+  }).join('')+'</div>';
+}
+function mapWeightCat(cat){
+  if(cat==='框'||cat==='框(大小头)')return'框';
+  if(cat==='门槛')return'门槛';
+  if(cat==='中挺')return'中挺';
+  if(cat==='假中挺')return'假中挺';
+  if(cat==='扇')return'扇';
+  if(cat==='门扇')return'门扇';
+  if(cat==='压条')return'压条';
+  return cat;
+}
+function calcCost(){
+  if(!LAST_MAT.length&&!LAST_GLASS.length){alert('请先在「图纸」页点「生成」');return;}
+  const aluPrice=+document.getElementById('c_aluPrice').value||0;
+  const aluLoss=+document.getElementById('c_aluLoss').value||0;
+  const glassPrice=+document.getElementById('c_glassPrice').value||0;
+  const laborPrice=+document.getElementById('c_laborPrice').value||0;
+  const auxPrice=+document.getElementById('c_auxPrice').value||0;
+  const weights={};
+  WEIGHT_CATS.forEach(c=>{const el=document.getElementById('cw_'+c.key);weights[c.key]=el?(+el.value||0):0;});
+  const aluDetail={};
+  let aluTotalLen=0,aluTotalWeight=0,aluTotalCost=0;
+  LAST_MAT.forEach(m=>{
+    const cat=m.cat,wcat=mapWeightCat(cat);
+    if(!aluDetail[cat])aluDetail[cat]={len:0,weight:0,cost:0};
+    const lenM=m.len*m.qty/1000;
+    const wKg=lenM*(weights[wcat]||0)*(1+aluLoss/100);
+    const cost=wKg*aluPrice;
+    aluDetail[cat].len+=lenM;aluDetail[cat].weight+=wKg;aluDetail[cat].cost+=cost;
+    aluTotalLen+=lenM;aluTotalWeight+=wKg;aluTotalCost+=cost;
+  });
+  let glassAreaRaw=0;
+  LAST_GLASS.forEach(g=>{glassAreaRaw+=g.w*g.h*g.qty/1e6;});
+  const glassCost=glassAreaRaw*glassPrice;
+  const area=LAST_AREA||glassAreaRaw;
+  const laborCost=area*laborPrice;
+  const auxCost=area*auxPrice;
+  const totalCost=aluTotalCost+glassCost+laborCost+auxCost;
+  const order=['框','框(大小头)','门槛','中挺','假中挺','扇','门扇','压条'];
+  const keys=Object.keys(aluDetail).sort((a,b)=>{
+    const ia=order.indexOf(a),ib=order.indexOf(b);
+    if(ia!==-1&&ib!==-1)return ia-ib;
+    if(ia!==-1)return -1;
+    if(ib!==-1)return 1;
+    return a.localeCompare(b);
+  });
+  let html=`<div style="font-size:12px;color:#6b7280;margin-bottom:6px">铝材明细（损耗 ${aluLoss}%，单价 ${aluPrice} 元/kg）</div>`;
+  html+='<div class="sheet-wrap"><table class="cost-table"><thead><tr><th>类别</th><th>长度(m)</th><th>米重(kg/m)</th><th>重量(kg)</th><th>金额(元)</th></tr></thead><tbody>';
+  keys.forEach(cat=>{
+    const d=aluDetail[cat],wcat=mapWeightCat(cat);
+    html+=`<tr><td>${cat}</td><td class="r">${d.len.toFixed(2)}</td><td class="r">${(weights[wcat]||0).toFixed(2)}</td><td class="r">${d.weight.toFixed(2)}</td><td class="r">${d.cost.toFixed(2)}</td></tr>`;
+  });
+  html+=`<tr class="total"><td>合计</td><td class="r">${aluTotalLen.toFixed(2)}</td><td></td><td class="r">${aluTotalWeight.toFixed(2)}</td><td class="r">${aluTotalCost.toFixed(2)}</td></tr></tbody></table></div>`;
+  html+='<div class="summary" style="margin-top:12px">';
+  html+=`<div class="metric"><span>铝材</span><b>${aluTotalCost.toFixed(2)} 元</b></div>`;
+  html+=`<div class="metric"><span>玻璃 (${glassAreaRaw.toFixed(3)}㎡)</span><b>${glassCost.toFixed(2)} 元</b></div>`;
+  html+=`<div class="metric"><span>人工 (${area.toFixed(3)}㎡)</span><b>${laborCost.toFixed(2)} 元</b></div>`;
+  html+=`<div class="metric"><span>辅材/五金</span><b>${auxCost.toFixed(2)} 元</b></div>`;
+  html+=`<div class="metric" style="grid-column:1/-1;background:#fef2f2;border-color:#f0b7b0"><span>合计成本</span><b style="color:#b91c1c;font-size:20px">${totalCost.toFixed(2)} 元</b></div></div>`;
+  if(area>0)html+=`<div class="total">单方成本：${(totalCost/area).toFixed(2)} 元/㎡（按 ${area.toFixed(3)}㎡ 计）</div>`;
+  document.getElementById('c_resultBox').innerHTML=html;
+  costComputed=true;
+}
+
 function drawAll(cols,totalWmm,totalHmm,p){
   const sc=p.scale,totalW=totalWmm*sc,totalH=totalHmm*sc,padL=110,padT=40,padR=40,padB=90,W=totalW+padL+padR,H=totalH+padT+padB;
   const startX=padL,startY=padT;
@@ -673,10 +864,11 @@ function drawAll(cols,totalWmm,totalHmm,p){
     colMeta.push({x:curX,y:cy,w:cw,h:ch,col});
     curX+=cw;
   }
+  const isConn=(a,b)=>Math.abs(a.colHmm-b.colHmm)<1&&(p.mergeFrame||a.hasDoor===b.hasDoor);
   for(let ci=0;ci<colMeta.length;ci++){
     const m=colMeta[ci],col=m.col;
-    const leftConn=ci>0&&colMeta[ci-1].col.hasDoor===col.hasDoor&&Math.abs(colMeta[ci-1].col.colHmm-col.colHmm)<1;
-    const rightConn=ci<colMeta.length-1&&colMeta[ci+1].col.hasDoor===col.hasDoor&&Math.abs(colMeta[ci+1].col.colHmm-col.colHmm)<1;
+    const leftConn=ci>0&&isConn(colMeta[ci-1].col,col);
+    const rightConn=ci<colMeta.length-1&&isConn(col,colMeta[ci+1].col);
     const colPadL=leftConn?mw/2:fw,colPadR=rightConn?mw/2:fw;
     let curY=m.y;
     for(let j=0;j<col.h.length;j++){
@@ -716,11 +908,10 @@ function drawAll(cols,totalWmm,totalHmm,p){
       curY+=h;
     }
   }
-  // 按框组画完整外框（同组共享中挺，独立组各自闭合）
   let gs=0;
   while(gs<colMeta.length){
     let ge=gs;
-    while(ge+1<colMeta.length&&colMeta[ge+1].col.hasDoor===colMeta[gs].col.hasDoor&&Math.abs(colMeta[ge+1].col.colHmm-colMeta[gs].col.colHmm)<1)ge++;
+    while(ge+1<colMeta.length&&isConn(colMeta[ge].col,colMeta[ge+1].col))ge++;
     const gx=colMeta[gs].x,gy=colMeta[gs].y,gw=(colMeta[ge].x+colMeta[ge].w)-gx,gh=colMeta[gs].h;
     arr.push(`<rect x="${gx}" y="${gy}" width="${gw}" height="${gh}" fill="none" stroke="#000" stroke-width="2.5"/>`);
     gs=ge+1;
@@ -761,6 +952,7 @@ function drawAll(cols,totalWmm,totalHmm,p){
 }
 renderColInputs();
 optAddRaw(6000);optAddRaw(6400);optAddPart("框","",1);
+renderWeightInputs();
 </script>
 </body>
 </html>

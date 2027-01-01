@@ -1,4 +1,4 @@
-!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -51,6 +51,7 @@ th{background:#f3f4f6;font-weight:600;font-size:12px;color:#374151}
 #matBox table,#glassBox table{min-width:360px}
 .empty{text-align:center;color:#9ca3af;padding:40px 20px;font-size:14px}
 .empty .big{font-size:40px;margin-bottom:8px}
+.sec-title{font-size:12px;color:#9ca3af;margin:14px 0 6px;padding-left:2px}
 .sheet-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid #cfd8e3;border-radius:10px;background:#fff;margin-top:8px}
 .sheet{border-collapse:collapse;width:100%;min-width:420px;font-size:13px}
 .sheet th{background:#e9eef5;border:1px solid #cfd8e3;padding:6px 4px;font-weight:700;color:#334155;font-size:12px}
@@ -140,7 +141,7 @@ th{background:#f3f4f6;font-weight:600;font-size:12px;color:#374151}
 <label>门扇扣减<input type="number" id="p_doorDeduct" value="75"></label>
 <label>门槛厚<input type="number" id="p_threshold" value="20"></label>
 <label>半中挺<input type="number" id="p_halfMullion" value="15"></label>
-<label>玻璃扣宽 k1<input type="number" id="p_k1" value="15"></label>
+<label>玻璃扣宽 k1<input type="number" id="p_k1" value="25"></label>
 <label>玻璃扣高 l1<input type="number" id="p_l1" value="12"></label>
 <label>比例(px/mm)<input type="number" id="p_scale" value="0.1" step="0.01"></label>
 <label class="chk"><input type="checkbox" id="p_hideNum"> 隐藏编号</label>
@@ -156,7 +157,7 @@ th{background:#f3f4f6;font-weight:600;font-size:12px;color:#374151}
 <div class="page" id="page-opt">
 <div class="opt-card"><h2>套裁参数</h2>
 <div class="opt-grid">
-<label>锯口 mm<input id="opt_kerf" type="number" value="3"></label>
+<label>锯口 mm<input id="opt_kerf" type="number" value="8"></label>
 <label>端头修整 mm<input id="opt_trim" type="number" value="0"></label>
 <label>压条专用原料 mm<input id="opt_beadLen" type="number" value="6000"></label>
 <label>大小头固定长度 mm<input id="opt_sizeLen" type="number" value="2700"></label>
@@ -197,7 +198,7 @@ th{background:#f3f4f6;font-weight:600;font-size:12px;color:#374151}
 <div class="params">
 <label>铝材单价 (元/kg)<input type="number" id="c_aluPrice" value="24" step="0.1" oninput="costAutoRefresh()"></label>
 <label>铝材损耗 (%)<input type="number" id="c_aluLoss" value="3" step="0.1" oninput="costAutoRefresh()"></label>
-<label>玻璃单价 (元/㎡)<input type="number" id="c_glassPrice" value="150" step="1" oninput="costAutoRefresh()"></label>
+<label>玻璃单价 (元/㎡)<input type="number" id="c_glassPrice" value="60" step="1" oninput="costAutoRefresh()"></label>
 <label>人工费 (元/㎡)<input type="number" id="c_laborPrice" value="60" step="1" oninput="costAutoRefresh()"></label>
 <label>辅材/五金 (元/㎡)<input type="number" id="c_auxPrice" value="40" step="1" oninput="costAutoRefresh()"></label>
 </div></div>
@@ -217,7 +218,7 @@ th{background:#f3f4f6;font-weight:600;font-size:12px;color:#374151}
 <button data-tab="input"><span class="ico">📝</span>尺寸</button>
 <button data-tab="param"><span class="ico">⚙️</span>参数</button>
 <button data-tab="opt"><span class="ico">🪚</span>套裁</button>
-<button data-tab="cost"><span class="ico">💰</span>成本</button>
+<button data-tab="cost"><span class="ico">💰</span></button>
 </div>
 
 <script>
@@ -342,7 +343,7 @@ function run(){
   }
   assignFids(cols);
 
-  // 分组：默认按原逻辑（同门/同窗且同高）；勾选整框后只按同高合并
+  // 分组
   let gStart=0;
   while(gStart<cols.length){
     let gEnd=gStart+1;
@@ -352,7 +353,7 @@ function run(){
     const isMergedMixed=p.mergeFrame&&gSize>1&&hasD&&hasW;
     for(const c of gCols){c.grpSize=gSize;c.grpNetW=0;c.mergeGroup=isMergedMixed;}
     if(isMergedMixed){
-      const totalNetW=gCols.reduce((s,c)=>s+c.w,0)-2*p.frameInner-Math.max(0,gSize-1)*p.mullionInner;
+      const totalNetW=gCols.reduce((s,c)=>s+c.w,0)-2*p.frameInner-Math.max(0,gSize-1)*(2*p.halfMullion);
       const doorSum=gCols.filter(c=>c.hasDoor).reduce((s,c)=>s+c.w,0);
       const winCols=gCols.filter(c=>!c.hasDoor);
       const winSum=winCols.reduce((s,c)=>s+c.w,0)||1;
@@ -400,47 +401,35 @@ function run(){
     if(ex)ex.qty+=qty;else glasses.push({w,h,qty,seq:matSeq++,fid:f,fids:f?[f]:[]});
   };
 
-  // 外框 & 组间中挺
+  // 外框
   let gi=0;
   while(gi<cols.length){
     let grpW=cols[gi].w;const grpH=cols[gi].colHmm;let j=gi+1;
     while(j<cols.length&&Math.abs(cols[j].colHmm-grpH)<1&&(p.mergeFrame||cols[j].hasDoor===cols[gi].hasDoor)){grpW+=cols[j].w;j++;}
+    const isMerged=cols[gi].mergeGroup;
     const allDoor=cols.slice(gi,j).every(c=>c.hasDoor);
     const boxFid=(cols[gi].blockFids[0]||[])[0]||0;
-    if(allDoor&&!p.mergeFrame){
+    if(isMerged){
+      addMat('框',grpW,1,boxFid);
+      addMat('框',grpH,2,boxFid);
+    }else if(allDoor){
       addMat('框',grpW,1,boxFid);
       let anyMixed=false;for(let k=gi;k<j;k++)if(cols[k].isMixedDoor)anyMixed=true;
       if(anyMixed){addMat('框',grpH,1,boxFid);addMat('框(大小头)',grpH,1,boxFid);}
       else addMat('框(大小头)',grpH,2,boxFid);
     }else{
       addMat('框',grpW,2,boxFid);
-      if(p.mergeFrame&&cols[gi].mergeGroup){
-        // 整框：只算1根宽框 + 2根高框
-        // 上面已加2根宽框，需修正为1根宽框？下面单独处理
-      }
-    }
-    // 修正整框外框数量：删掉刚加错再重写更稳
-    if(p.mergeFrame&&cols[gi].mergeGroup){
-      // 回滚上一步加的框
-      // 查找刚加的框并减掉
-      for(let k=0;k<materials.length;k++){
-        if(materials[k].cat==='框'&&Math.abs(materials[k].len-grpW)<0.01){materials[k].qty-=2;break;}
-      }
-      for(let k=materials.length-1;k>=0;k--)if(materials[k].qty<=0)materials.splice(k,1);
-      addMat('框',grpW,1,boxFid);
       addMat('框',grpH,2,boxFid);
     }
     gi=j;
   }
 
-  // 竖中挺（整框组内每两列之间1根；旧模式同高同门/窗组之间1根）
+  // 竖中挺
   for(let i=0;i<cols.length-1;i++){
     const same=p.mergeFrame?Math.abs(cols[i].colHmm-cols[i+1].colHmm)<1:(cols[i].hasDoor===cols[i+1].hasDoor&&Math.abs(cols[i].colHmm-cols[i+1].colHmm)<1);
     if(same){
       const midFid=(cols[i].blockFids[0]||[])[0]||0;
-      let len;
-      if(p.mergeFrame)len=cols[i].colHmm-2*(p.frameInner-p.halfMullion)+p.midAdd;
-      else len=cols[i].colHmm-2*p.frameInner+p.midAdd;
+      const len=p.mergeFrame?(cols[i].colHmm-2*(p.frameInner-p.halfMullion)+p.midAdd):(cols[i].colHmm-2*p.frameInner+p.midAdd);
       addMat('中挺',len,1,midFid);
     }
   }
@@ -451,15 +440,10 @@ function run(){
     const hDeduct=col.h.length===1?2*p.frameInner:p.frameInner+p.halfMullion;
     const f0=(col.blockFids[0]||[])[0]||0;
 
-    // 横中挺（分段之间）
+    // 横中挺
     for(let j=1;j<col.h.length;j++){
       const fid=(col.blockFids[j]||[])[0]||0;
-      if(col.mergeGroup){
-        if(col.hasDoor)addMat('中挺',col.grpNetW+p.midAdd,1,fid);
-        else addMat('中挺',col.grpNetW+p.halfMullion-(10-p.midAdd),1,fid);
-      }else{
-        addMat('中挺',netW+p.midAdd,1,fid);
-      }
+      addMat('中挺',netW+p.midAdd,1,fid);
     }
 
     if(col.hasDoor&&col.doorBlockIdx>=0){
@@ -508,11 +492,8 @@ function run(){
       }
 
       // 纯门
-      if(col.mergeGroup){
-        addMat('门槛',col.grpNetW+p.midAdd,1,fids[0]||0);
-      }else{
-        addMat('门槛',col.w-2*p.frameInner+p.midAdd,1,fids[0]||0);
-      }
+      if(col.mergeGroup)addMat('门槛',col.grpNetW+p.midAdd,1,fids[0]||0);
+      else addMat('门槛',col.w-2*p.frameInner+p.midAdd,1,fids[0]||0);
       const doorNetW=col.mergeGroup?col.grpNetW:(col.w-2*p.frameInner);
       const sashH=hs-p.halfMullion-p.threshold+p.sashAdd;
       if(col.doorLeafCount>=2){
@@ -542,21 +523,6 @@ function run(){
         const lightBeadH=col.colHmm-(sashH-p.sashAdd)-p.threshold-p.mullionInner-p.frameInner-2*p.beadW;
         addMat('压条',lightBeadW,2,fid);addMat('压条',lightBeadH,2,fid);
         addGlass(lightBeadW-p.k1,lightBeadH+2*p.beadW-p.l1,1,fid);
-      }
-      continue;
-    }
-
-    if(col.mergeGroup&&!col.hasDoor){
-      // 整框两侧固定/窗列：底部大小头 + 压条玻璃
-      for(let j=0;j<col.h.length;j++){
-        const fid=(col.blockFids[j]||[])[0]||0;
-        if(j===col.h.length-1)addMat('框(大小头)',col.grpNetW+p.frameInner+10,1,fid);
-        const fw=col.grpNetW;
-        let fh;
-        if(j===0&&col.h.length>1)fh=col.h[0]-p.frameInner-p.mullionInner+p.halfMullion-2*p.beadW;
-        else fh=col.h[j]-p.frameInner-p.halfMullion-2*p.beadW;
-        addMat('压条',fw,2,fid);addMat('压条',fh,2,fid);
-        addGlass(fw-p.k1,fh+2*p.beadW-p.l1,1,fid);
       }
       continue;
     }
@@ -608,6 +574,9 @@ function run(){
         else fh=col.h[j]-2*p.frameInner-2*p.beadW;
         addMat('压条',fw,2,fid);addMat('压条',fh,2,fid);
         addGlass(fw-p.k1,fh+2*p.beadW-p.l1,1,fid);
+        if(col.mergeGroup&&!col.hasDoor&&j===col.h.length-1){
+          addMat('框(大小头)',Math.round(col.grpNetW+p.mullionInner/2+p.beadW),1,fid);
+        }
       }
     }
   }
@@ -759,7 +728,24 @@ function optRender(){
   }
   $("opt_categories").innerHTML=html;
 }
-function optRun(){try{const raws=optRawRows(),parts=optPartRows();if(!raws.length||!parts.length)throw new Error("请填原料和零件");const kerf=optNum($("opt_kerf").value)||3,trim=optNum($("opt_trim").value)||0,bead=optNum($("opt_beadLen").value)||6000,size=optNum($("opt_sizeLen").value)||2700;const cats=optBuildCategories(parts,size);optOptimize(cats,raws,kerf,trim,bead);optResult={cats,raws,kerf,trim,beadLen:bead,sizeLen:size};optRender();$("opt_csvBtn").disabled=false;optShow("ok","优化完成。");}catch(e){optShow("err",e.message);}}
+function optRun(){
+  try{
+    const raws=optRawRows(),parts=optPartRows();
+    if(!raws.length||!parts.length)throw new Error("请填原料和零件");
+    const kerfV=optNum($("opt_kerf").value);
+    const trimV=optNum($("opt_trim").value);
+    const beadV=optNum($("opt_beadLen").value);
+    const sizeV=optNum($("opt_sizeLen").value);
+    const kerf=isFinite(kerfV)?kerfV:8;
+    const trim=isFinite(trimV)?trimV:0;
+    const bead=isFinite(beadV)&&beadV>0?beadV:6000;
+    const size=isFinite(sizeV)&&sizeV>0?sizeV:2700;
+    const cats=optBuildCategories(parts,size);
+    optOptimize(cats,raws,kerf,trim,bead);
+    optResult={cats,raws,kerf,trim,beadLen:bead,sizeLen:size};
+    optRender();$("opt_csvBtn").disabled=false;optShow("ok","优化完成。");
+  }catch(e){optShow("err",e.message);}
+}
 function optExportCSV(){}function optSave(){}function optLoad(){}
 
 /* ================= 成本 ================= */
